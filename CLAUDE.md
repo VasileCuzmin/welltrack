@@ -4,12 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. **No code exists yet**: `backend/` and `frontend/` are empty, and there are no build, lint, or test commands. When you scaffold either one, replace this section with the real commands, including how to run a single test and how to run database migrations and seeds.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend is scaffolded with only a health check endpoint. There is no Prisma schema or test runner yet, and `frontend/` is empty. Update this file as those land, including how to run a single test, migrations, and seeds.
+
+## Commands
+
+Run from `backend/` (there is no root `package.json`):
+
+- `npm install`, then copy `.env.example` to `.env` and fill in the JWT secrets
+- `npm run dev`: server with reload (transpile only, so it does not report type errors)
+- `npm run typecheck`, `npm run lint`, `npm run format:check` (`npm run format` to fix)
+- `npm run build`, then `npm start`
+
+## Backend conventions
+
+- `src/app.ts` builds the Express app without listening, so tests can import it; `src/index.ts` starts the server.
+- Read configuration from `env` in `src/config/env.ts`, never from `process.env`. It validates with Zod and exits at startup if anything is invalid. Add new variables there and to `.env.example`.
+- Mount routers on `apiRouter` in `src/routes/index.ts`. Errors are returned as `{ "error": message }` by `src/middleware/error.middleware.ts`; Express 5 forwards rejected async handlers to it, so no wrapper is needed.
+- Prisma 6, ESLint 9, and TypeScript 5 are deliberate: Prisma 7 and ESLint 10 don't support the local Node 23, and typescript-eslint doesn't support TypeScript 7.
 
 ## Sources of truth
 
 - `documents/Requirements.md`: data model, full API endpoint list, seed data, phased timeline, and out-of-scope items. Read it before adding a model, endpoint, or screen.
-- `documents/Tasks.md`: phased task checklist, plus the intended folder structure for `backend/` and `frontend/`. Phases 1 and 2 are ticked, but as of 2026-12-21 this checkout contains none of that code, so check the source before relying on a ticked item.
+- `documents/Tasks.md`: phased task checklist, plus the intended folder structure for `backend/` and `frontend/`. Phases 1 and 2 are ticked, but as of 2026-12-21 only 1.1 has actually been done, so check the source before relying on a ticked item.
 - `documents/wireframes/*.png`: mobile-width layouts for Dashboard, History, Trends, Settings, Log Mood, Log Symptom, and Manage Symptoms. There are none for auth, medication/habit logging, or managing habits/medications; follow the patterns of the existing ones. The wireframes are greyscale, so take colors from the requirements.
 
 ## Planned architecture
