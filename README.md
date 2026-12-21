@@ -2,7 +2,7 @@
 
 A symptom and wellness tracker for people with chronic health conditions. Built with React, Express, and PostgreSQL.
 
-The project is in early development. The backend currently has a health check and symptom endpoints; registration, login, and the frontend aren't built yet. See [the task list](documents/Tasks.md) for progress.
+The project is in early development. The backend currently has authentication and symptom endpoints; the frontend isn't built yet. See [the task list](documents/Tasks.md) for progress.
 
 ## Quick start
 
@@ -15,13 +15,13 @@ docker compose up -d --wait      # PostgreSQL on localhost:5432
 
 cd backend
 npm install
-cp .env.example .env             # then fill in the two JWT secrets
+cp .env.example .env             # then fill in JWT_ACCESS_SECRET
 npx prisma migrate dev           # create the tables
 npm run db:seed                  # add default symptoms and habits
 npm run dev                      # http://localhost:3000/api/health
 ```
 
-Generate each JWT secret with:
+Generate the secret with:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
@@ -37,8 +37,9 @@ Set these in `backend/.env`. The server won't start if a required one is missing
 | `PORT` | No | Port the API listens on (default `3000`) |
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `JWT_ACCESS_SECRET` | Yes | Signs access tokens; at least 32 characters |
-| `JWT_REFRESH_SECRET` | Yes | Reserved for refresh tokens; at least 32 characters and different from the access secret |
 | `TEST_DATABASE_URL` | No | Database for `npm test`, **which wipes it** (default: `welltrack_test` on localhost). Set it in your shell; tests don't read it from `.env` |
+
+Password reset emails aren't set up yet. Outside production, the reset token is printed to the server console instead; in production nothing is sent.
 
 ## Scripts
 

@@ -38,17 +38,17 @@ This document breaks down the WellTrack requirements into actionable development
 ### 1.3 Authentication System
 
 - [x] Create auth middleware to verify JWT tokens
-- [ ] Create utility function for hashing passwords with bcrypt
+- [x] Create utility function for hashing passwords with bcrypt
 - [x] Create utility function for generating access tokens (short-lived)
-- [ ] Create utility function for generating refresh tokens (long-lived)
-- [ ] Implement `POST /api/auth/register` - validate input, check email uniqueness, hash password, create user, return tokens
-- [ ] Implement `POST /api/auth/login` - validate credentials, return tokens
-- [ ] Implement `POST /api/auth/refresh` - validate refresh token, issue new access token
-- [ ] Implement `POST /api/auth/logout` - invalidate refresh token (add to blocklist or delete from DB)
-- [ ] Implement `POST /api/auth/forgot-password` - generate reset token, log to console (email TBD)
-- [ ] Implement `POST /api/auth/reset-password` - validate reset token, update password
-- [ ] Add input validation using Zod for all auth endpoints
-- [ ] Add proper error handling and HTTP status codes
+- [x] Create utility function for generating refresh tokens (long-lived)
+- [x] Implement `POST /api/auth/register` - validate input, check email uniqueness, hash password, create user, return tokens
+- [x] Implement `POST /api/auth/login` - validate credentials, return tokens
+- [x] Implement `POST /api/auth/refresh` - validate refresh token, issue new access token
+- [x] Implement `POST /api/auth/logout` - invalidate refresh token (add to blocklist or delete from DB)
+- [x] Implement `POST /api/auth/forgot-password` - generate reset token, log to console (email TBD)
+- [x] Implement `POST /api/auth/reset-password` - validate reset token, update password
+- [x] Add input validation using Zod for all auth endpoints
+- [x] Add proper error handling and HTTP status codes
 
 ### 1.4 User Endpoints
 
@@ -110,7 +110,7 @@ This document breaks down the WellTrack requirements into actionable development
 ### 1.12 Backend Testing & Documentation
 
 - [x] Set up Jest for backend testing
-- [ ] Write tests for auth endpoints (register, login, token refresh)
+- [x] Write tests for auth endpoints (register, login, token refresh)
 - [x] Write tests for CRUD operations on at least one resource (e.g., symptoms)
 - [ ] Test date filtering and pagination on log endpoints
 - [ ] Document API endpoints in README or simple API docs
