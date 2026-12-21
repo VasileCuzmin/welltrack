@@ -4,13 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend is scaffolded with only a health check endpoint. There is no Prisma schema or test runner yet, and `frontend/` is empty. Update this file as those land, including how to run a single test, migrations, and seeds.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, but only a health check endpoint. `frontend/` is empty.
 
 ## Commands
 
 Run from `backend/` (there is no root `package.json`):
 
 - `npm install`, then copy `.env.example` to `.env` and fill in the JWT secrets
+- `docker compose up -d --wait` (from the repo root): PostgreSQL on localhost:5432
+- `npm run db:migrate -- --name <name>`: create and apply a migration after changing `prisma/schema.prisma`; `npm run db:seed`: add missing system defaults
+- `npm test`; one file: `npm test -- tests/health.test.ts`; by test name: `npm test -- -t "pattern"`
 - `npm run dev`: server with reload (transpile only, so it does not report type errors)
 - `npm run typecheck`, `npm run lint`, `npm run format:check` (`npm run format` to fix)
 - `npm run build`, then `npm start`
@@ -18,6 +21,7 @@ Run from `backend/` (there is no root `package.json`):
 ## Backend conventions
 
 - `src/app.ts` builds the Express app without listening, so tests can import it; `src/index.ts` starts the server.
+- Tests need PostgreSQL running. They use a separate `welltrack_test` database, created and migrated automatically, and wipe its tables. ts-jest does not type-check, so also run `npm run typecheck`.
 - Read configuration from `env` in `src/config/env.ts`, never from `process.env`. It validates with Zod and exits at startup if anything is invalid. Add new variables there and to `.env.example`.
 - Mount routers on `apiRouter` in `src/routes/index.ts`. Errors are returned as `{ "error": message }` by `src/middleware/error.middleware.ts`; Express 5 forwards rejected async handlers to it, so no wrapper is needed.
 - Prisma 6, ESLint 9, and TypeScript 5 are deliberate: Prisma 7 and ESLint 10 don't support the local Node 23, and typescript-eslint doesn't support TypeScript 7.
@@ -37,6 +41,9 @@ Run from `backend/` (there is no root `package.json`):
 The domain splits into **definitions** (Symptom, Habit, Medication) and **logs** (SymptomLog, HabitLog, MedicationLog, plus MoodLog, which has no definition). Dashboard, History, Trends, and CSV export all combine the log types.
 
 - Symptoms and habits with a null `user_id` are shared system defaults, seeded in the database. List endpoints return system and custom rows together; users can delete only their own. Medications always belong to a user.
+- Hiding a system symptom/habit adds a `HiddenSymptom`/`HiddenHabit` row for that user. Never change `is_active` on a system row, since that affects everyone; `is_active` is for the user's own rows.
+- Deleting a symptom, habit, or medication cascades to its logs, and deleting a user cascades to everything they own.
+- Refresh and password reset tokens are stored only as hashes.
 - `Habit.tracking_type` (`boolean`, `numeric`, `duration`) determines which `HabitLog` column is used: `value_boolean`, `value_numeric`, or `value_duration` (minutes).
 - `logged_at` is when the event happened and can be backfilled; `created_at` is when the row was inserted. Use `logged_at` for grouping, filtering, and trends, and index log tables on `(user_id, logged_at)`.
 - Day boundaries ("today", streaks, history grouping, heatmap) follow the user's `timezone`, not UTC or the server's.
@@ -45,9 +52,6 @@ The domain splits into **definitions** (Symptom, Habit, Medication) and **logs**
 
 Resolve these with the user when the work reaches them, and update `Requirements.md` with the decision:
 
-- Users can hide system symptoms/habits, but `is_active` sits on the shared row, so toggling it would hide the item for everyone. Per-user visibility needs its own storage.
-- `MedicationLog` has only an optional `taken_at` and no `logged_at`, so an entry with `taken = false` has no event date, and the `(user_id, logged_at)` index doesn't apply.
-- The data model has no storage for refresh tokens or password reset tokens.
 - The requirements call for line charts of symptom severity; the Trends wireframe shows bars.
 
 ## UI constraints
@@ -68,3 +72,24 @@ Resolve these with the user when the work reaches them, and update `Requirements
     - A summary of changes made
     - Any testing notes or considerations
 4. Update the task checkbox in TASKS.md to mark it complete
+
+## Testing Requirments
+Before marking any task as complete:
+
+    1. Write unit tests for new functionality
+    2. Run the full test suite with: npm test
+    3. If tests fail:
+        - Analyze the failure output
+        - Fix the code (no the tests, unless tests are incorrect)
+        - Re-run tests until all pass
+
+    4. For API endpoints, include integration tests that verify:
+        - Success responses with valid input
+        - Authentication requirements
+        - Edge cases
+
+## Test Commands
+- Backend tests: cd backend && npm test
+- Frontend tests: cd frontend && npm test
+- Run specific test file: npm test -- path/to/test.ts
+- Run test matching pattern: npm test -- --grep "pattern"
