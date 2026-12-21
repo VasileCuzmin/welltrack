@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { AppError } from '../utils/app-error';
 
 export function notFoundHandler(_req: Request, res: Response): void {
   res.status(404).json({ error: 'Not found' });
@@ -8,6 +9,11 @@ export function notFoundHandler(_req: Request, res: Response): void {
 export function errorHandler(err: unknown, _req: Request, res: Response, next: NextFunction): void {
   if (res.headersSent) {
     next(err);
+    return;
+  }
+
+  if (err instanceof AppError) {
+    res.status(err.status).json({ error: err.message, details: err.details });
     return;
   }
 
