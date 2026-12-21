@@ -17,7 +17,7 @@ Errors have an `error` message. Validation errors also list the `details`; `fiel
 | --- | --- |
 | 400 | Invalid input or malformed JSON |
 | 401 | Wrong login details, or a token that is missing, invalid, or expired |
-| 403 | Not allowed for a system default |
+| 403 | Not allowed for a system default, or wrong password when deleting the account |
 | 404 | Not found, or belongs to another user |
 | 409 | Email is already registered |
 
@@ -142,6 +142,52 @@ Request:
 
 ```json
 { "token": "Zp81Lw...", "password": "new battery staple" }
+```
+
+Response: `204 No Content`
+
+## Users
+
+### Get Profile
+
+`GET /api/users/me` (requires auth)
+
+Response: `200 OK`
+
+```json
+{
+  "id": "3f1c1f0e-0d9c-4c86-a7a5-8f2f3a1b7c33",
+  "email": "sarah@example.com",
+  "displayName": "Sarah M.",
+  "timezone": "America/New_York",
+  "createdAt": "2026-12-21T16:30:00.000Z"
+}
+```
+
+### Update Profile
+
+`PATCH /api/users/me` (requires auth)
+
+Send at least one of `displayName` (up to 100 characters) or `timezone` (an IANA name). The email can't be changed.
+
+Request:
+
+```json
+{ "timezone": "Europe/London" }
+```
+
+Response: `200 OK` with the updated profile, in the same format as above.
+
+### Delete Account
+
+`DELETE /api/users/me` (requires auth)
+
+Permanently deletes the account with all of its symptoms, medications, habits, logs and sessions. The current password is required to confirm. A wrong password returns `403`, not `401`, so clients don't treat it as an expired token.
+
+Request:
+
+```json
+{ "password": "correct horse" }
 ```
 
 Response: `204 No Content`
