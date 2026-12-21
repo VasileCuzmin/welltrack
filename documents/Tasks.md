@@ -18,100 +18,100 @@ This document breaks down the WellTrack requirements into actionable development
 
 ### 1.2 Database Setup
 
-- [x] Install and configure PostgreSQL locally (or use Docker)
-- [x] Initialize Prisma (`npx prisma init`)
-- [x] Create Prisma schema with User model (id, email, password_hash, display_name, timezone, created_at)
-- [x] Add Symptom model (id, user_id nullable, name, category, is_active)
-- [x] Add SymptomLog model (id, user_id, symptom_id, severity, notes, logged_at, created_at)
-- [x] Add MoodLog model (id, user_id, mood_score, energy_level, stress_level, notes, logged_at, created_at)
-- [x] Add Medication model (id, user_id, name, dosage, frequency, is_active, created_at)
-- [x] Add MedicationLog model (id, user_id, medication_id, taken, taken_at, notes, created_at)
-- [x] Add Habit model (id, user_id nullable, name, tracking_type enum, unit, is_active)
-- [x] Add HabitLog model (id, user_id, habit_id, value_boolean, value_numeric, value_duration, notes, logged_at, created_at)
-- [x] Add database indexes on (user_id, logged_at) for all log tables
-- [x] Run initial migration (`npx prisma migrate dev`)
-- [x] Create seed script for default symptoms (Headache, Fatigue, Joint Pain, etc.)
-- [x] Create seed script for default habits (Sleep Duration, Water Intake, Exercise, etc.)
+- [ ] Install and configure PostgreSQL locally (or use Docker)
+- [ ] Initialize Prisma (`npx prisma init`)
+- [ ] Create Prisma schema with User model (id, email, password_hash, display_name, timezone, created_at)
+- [ ] Add Symptom model (id, user_id nullable, name, category, is_active)
+- [ ] Add SymptomLog model (id, user_id, symptom_id, severity, notes, logged_at, created_at)
+- [ ] Add MoodLog model (id, user_id, mood_score, energy_level, stress_level, notes, logged_at, created_at)
+- [ ] Add Medication model (id, user_id, name, dosage, frequency, is_active, created_at)
+- [ ] Add MedicationLog model (id, user_id, medication_id, taken, taken_at, notes, created_at)
+- [ ] Add Habit model (id, user_id nullable, name, tracking_type enum, unit, is_active)
+- [ ] Add HabitLog model (id, user_id, habit_id, value_boolean, value_numeric, value_duration, notes, logged_at, created_at)
+- [ ] Add database indexes on (user_id, logged_at) for all log tables
+- [ ] Run initial migration (`npx prisma migrate dev`)
+- [ ] Create seed script for default symptoms (Headache, Fatigue, Joint Pain, etc.)
+- [ ] Create seed script for default habits (Sleep Duration, Water Intake, Exercise, etc.)
 
 ### 1.3 Authentication System
 
-- [x] Create auth middleware to verify JWT tokens
-- [x] Create utility function for hashing passwords with bcrypt
-- [x] Create utility function for generating access tokens (short-lived)
-- [x] Create utility function for generating refresh tokens (long-lived)
-- [x] Implement `POST /api/auth/register` - validate input, check email uniqueness, hash password, create user, return tokens
-- [x] Implement `POST /api/auth/login` - validate credentials, return tokens
-- [x] Implement `POST /api/auth/refresh` - validate refresh token, issue new access token
-- [x] Implement `POST /api/auth/logout` - invalidate refresh token (add to blocklist or delete from DB)
-- [x] Implement `POST /api/auth/forgot-password` - generate reset token, log to console (email TBD)
-- [x] Implement `POST /api/auth/reset-password` - validate reset token, update password
-- [x] Add input validation using Zod for all auth endpoints
-- [x] Add proper error handling and HTTP status codes
+- [ ] Create auth middleware to verify JWT tokens
+- [ ] Create utility function for hashing passwords with bcrypt
+- [ ] Create utility function for generating access tokens (short-lived)
+- [ ] Create utility function for generating refresh tokens (long-lived)
+- [ ] Implement `POST /api/auth/register` - validate input, check email uniqueness, hash password, create user, return tokens
+- [ ] Implement `POST /api/auth/login` - validate credentials, return tokens
+- [ ] Implement `POST /api/auth/refresh` - validate refresh token, issue new access token
+- [ ] Implement `POST /api/auth/logout` - invalidate refresh token (add to blocklist or delete from DB)
+- [ ] Implement `POST /api/auth/forgot-password` - generate reset token, log to console (email TBD)
+- [ ] Implement `POST /api/auth/reset-password` - validate reset token, update password
+- [ ] Add input validation using Zod for all auth endpoints
+- [ ] Add proper error handling and HTTP status codes
 
 ### 1.4 User Endpoints
 
-- [x] Implement `GET /api/users/me` - return authenticated user's profile
-- [x] Implement `PATCH /api/users/me` - update display_name and timezone
-- [x] Implement `DELETE /api/users/me` - cascade delete all user data and account
+- [ ] Implement `GET /api/users/me` - return authenticated user's profile
+- [ ] Implement `PATCH /api/users/me` - update display_name and timezone
+- [ ] Implement `DELETE /api/users/me` - cascade delete all user data and account
 
 ### 1.5 Symptom Endpoints
 
-- [x] Implement `GET /api/symptoms` - return system defaults + user's custom symptoms
-- [x] Implement `POST /api/symptoms` - create custom symptom for user
-- [x] Implement `PATCH /api/symptoms/:id` - update symptom (name, category, is_active)
-- [x] Implement `DELETE /api/symptoms/:id` - delete custom symptom (prevent deleting system defaults)
-- [x] Add validation: users can only modify their own symptoms
+- [ ] Implement `GET /api/symptoms` - return system defaults + user's custom symptoms
+- [ ] Implement `POST /api/symptoms` - create custom symptom for user
+- [ ] Implement `PATCH /api/symptoms/:id` - update symptom (name, category, is_active)
+- [ ] Implement `DELETE /api/symptoms/:id` - delete custom symptom (prevent deleting system defaults)
+- [ ] Add validation: users can only modify their own symptoms
 
 ### 1.6 Symptom Log Endpoints
 
-- [x] Implement `GET /api/symptom-logs` - return logs with date range filtering, pagination
-- [x] Implement `POST /api/symptom-logs` - create new log with severity (1-10), optional notes
-- [x] Implement `PATCH /api/symptom-logs/:id` - update existing log
-- [x] Implement `DELETE /api/symptom-logs/:id` - delete log
-- [x] Ensure users can only access their own logs
+- [ ] Implement `GET /api/symptom-logs` - return logs with date range filtering, pagination
+- [ ] Implement `POST /api/symptom-logs` - create new log with severity (1-10), optional notes
+- [ ] Implement `PATCH /api/symptom-logs/:id` - update existing log
+- [ ] Implement `DELETE /api/symptom-logs/:id` - delete log
+- [ ] Ensure users can only access their own logs
 
 ### 1.7 Mood Log Endpoints
 
-- [x] Implement `GET /api/mood-logs` - return logs with date range filtering
-- [x] Implement `POST /api/mood-logs` - create log with mood_score (1-5), optional energy/stress
-- [x] Implement `PATCH /api/mood-logs/:id` - update existing log
-- [x] Implement `DELETE /api/mood-logs/:id` - delete log
+- [ ] Implement `GET /api/mood-logs` - return logs with date range filtering
+- [ ] Implement `POST /api/mood-logs` - create log with mood_score (1-5), optional energy/stress
+- [ ] Implement `PATCH /api/mood-logs/:id` - update existing log
+- [ ] Implement `DELETE /api/mood-logs/:id` - delete log
 
 ### 1.8 Medication Endpoints
 
-- [x] Implement `GET /api/medications` - return user's medications
-- [x] Implement `POST /api/medications` - create medication with name, optional dosage/frequency
-- [x] Implement `PATCH /api/medications/:id` - update medication details
-- [x] Implement `DELETE /api/medications/:id` - delete medication
+- [ ] Implement `GET /api/medications` - return user's medications
+- [ ] Implement `POST /api/medications` - create medication with name, optional dosage/frequency
+- [ ] Implement `PATCH /api/medications/:id` - update medication details
+- [ ] Implement `DELETE /api/medications/:id` - delete medication
 
 ### 1.9 Medication Log Endpoints
 
-- [x] Implement `GET /api/medication-logs` - return logs with date range filtering
-- [x] Implement `POST /api/medication-logs` - log medication taken/not taken
-- [x] Implement `PATCH /api/medication-logs/:id` - update log
-- [x] Implement `DELETE /api/medication-logs/:id` - delete log
+- [ ] Implement `GET /api/medication-logs` - return logs with date range filtering
+- [ ] Implement `POST /api/medication-logs` - log medication taken/not taken
+- [ ] Implement `PATCH /api/medication-logs/:id` - update log
+- [ ] Implement `DELETE /api/medication-logs/:id` - delete log
 
 ### 1.10 Habit Endpoints
 
-- [x] Implement `GET /api/habits` - return system defaults + user's custom habits
-- [x] Implement `POST /api/habits` - create custom habit with tracking_type (boolean/numeric/duration)
-- [x] Implement `PATCH /api/habits/:id` - update habit details
-- [x] Implement `DELETE /api/habits/:id` - delete custom habit
+- [ ] Implement `GET /api/habits` - return system defaults + user's custom habits
+- [ ] Implement `POST /api/habits` - create custom habit with tracking_type (boolean/numeric/duration)
+- [ ] Implement `PATCH /api/habits/:id` - update habit details
+- [ ] Implement `DELETE /api/habits/:id` - delete custom habit
 
 ### 1.11 Habit Log Endpoints
 
-- [x] Implement `GET /api/habit-logs` - return logs with date range filtering
-- [x] Implement `POST /api/habit-logs` - create log with appropriate value field based on tracking_type
-- [x] Implement `PATCH /api/habit-logs/:id` - update log
-- [x] Implement `DELETE /api/habit-logs/:id` - delete log
+- [ ] Implement `GET /api/habit-logs` - return logs with date range filtering
+- [ ] Implement `POST /api/habit-logs` - create log with appropriate value field based on tracking_type
+- [ ] Implement `PATCH /api/habit-logs/:id` - update log
+- [ ] Implement `DELETE /api/habit-logs/:id` - delete log
 
 ### 1.12 Backend Testing & Documentation
 
-- [x] Set up Jest for backend testing
-- [x] Write tests for auth endpoints (register, login, token refresh)
-- [x] Write tests for CRUD operations on at least one resource (e.g., symptoms)
-- [x] Test date filtering and pagination on log endpoints
-- [x] Document API endpoints in README or simple API docs
+- [ ] Set up Jest for backend testing
+- [ ] Write tests for auth endpoints (register, login, token refresh)
+- [ ] Write tests for CRUD operations on at least one resource (e.g., symptoms)
+- [ ] Test date filtering and pagination on log endpoints
+- [ ] Document API endpoints in README or simple API docs
 
 ---
 
@@ -119,93 +119,93 @@ This document breaks down the WellTrack requirements into actionable development
 
 ### 2.1 React Project Setup
 
-- [x] Initialize React app with Vite and TypeScript (`npm create vite@latest`)
-- [x] Install dependencies: react-router-dom, axios, tailwindcss, react-hook-form, zod
-- [x] Configure Tailwind CSS with custom color palette (soft teal, sage - per requirements)
-- [x] Set up folder structure: `/components`, `/pages`, `/hooks`, `/services`, `/types`
-- [x] Create API service layer with axios instance and interceptors for auth
-- [x] Set up environment variables for API base URL
+- [ ] Initialize React app with Vite and TypeScript (`npm create vite@latest`)
+- [ ] Install dependencies: react-router-dom, axios, tailwindcss, react-hook-form, zod
+- [ ] Configure Tailwind CSS with custom color palette (soft teal, sage - per requirements)
+- [ ] Set up folder structure: `/components`, `/pages`, `/hooks`, `/services`, `/types`
+- [ ] Create API service layer with axios instance and interceptors for auth
+- [ ] Set up environment variables for API base URL
 
 ### 2.2 Authentication State & Routing
 
-- [x] Create AuthContext for managing user state and tokens
-- [x] Implement token storage (localStorage or httpOnly cookies)
-- [x] Create ProtectedRoute component to guard authenticated pages
-- [x] Set up React Router with public and protected routes
-- [x] Implement automatic token refresh on 401 responses
+- [ ] Create AuthContext for managing user state and tokens
+- [ ] Implement token storage (localStorage or httpOnly cookies)
+- [ ] Create ProtectedRoute component to guard authenticated pages
+- [ ] Set up React Router with public and protected routes
+- [ ] Implement automatic token refresh on 401 responses
 
 ### 2.3 Auth Pages
 
-- [x] Create Login page with email/password form
-- [x] Create Register page with email/password/confirm password form
-- [x] Create Forgot Password page with email input
-- [x] Create Reset Password page with new password form
-- [x] Add form validation with react-hook-form and Zod
-- [x] Display API error messages to users
-- [x] Add loading states to submit buttons
+- [ ] Create Login page with email/password form
+- [ ] Create Register page with email/password/confirm password form
+- [ ] Create Forgot Password page with email input
+- [ ] Create Reset Password page with new password form
+- [ ] Add form validation with react-hook-form and Zod
+- [ ] Display API error messages to users
+- [ ] Add loading states to submit buttons
 
 ### 2.4 Layout & Navigation
 
-- [x] Create main app layout with header and navigation
-- [x] Build bottom navigation bar for mobile (Dashboard, Log, History, Trends, Settings)
-- [x] Create responsive sidebar for desktop view
-- [x] Add user menu with logout option
+- [ ] Create main app layout with header and navigation
+- [ ] Build bottom navigation bar for mobile (Dashboard, Log, History, Trends, Settings)
+- [ ] Create responsive sidebar for desktop view
+- [ ] Add user menu with logout option
 
 ### 2.5 Dashboard Page
 
-- [x] Create Dashboard page component
-- [x] Display current date and greeting
-- [x] Build "Today's Summary" section showing logged items
-- [x] Create quick-add buttons for each log type (symptoms, mood, meds, habits)
-- [x] Show "days logged this week" streak indicator
-- [x] Fetch and display today's logs on mount
+- [ ] Create Dashboard page component
+- [ ] Display current date and greeting
+- [ ] Build "Today's Summary" section showing logged items
+- [ ] Create quick-add buttons for each log type (symptoms, mood, meds, habits)
+- [ ] Show "days logged this week" streak indicator
+- [ ] Fetch and display today's logs on mount
 
 ### 2.6 Symptom Logging
 
-- [x] Create SymptomLogModal component
-- [x] Build symptom selector (dropdown or searchable list)
-- [x] Create severity slider/input (1-10 scale) with visual feedback
-- [x] Add optional notes textarea
-- [x] Add date/time picker (defaults to now)
-- [x] Implement form submission to API
-- [x] Add success feedback and close modal
+- [ ] Create SymptomLogModal component
+- [ ] Build symptom selector (dropdown or searchable list)
+- [ ] Create severity slider/input (1-10 scale) with visual feedback
+- [ ] Add optional notes textarea
+- [ ] Add date/time picker (defaults to now)
+- [ ] Implement form submission to API
+- [ ] Add success feedback and close modal
 
 ### 2.7 Mood Logging
 
-- [x] Create MoodLogModal component
-- [x] Build mood selector with 5-point scale (emoji or color-coded)
-- [x] Add optional energy level input (1-5)
-- [x] Add optional stress level input (1-5)
-- [x] Add optional notes textarea
-- [x] Add date/time picker
-- [x] Implement form submission
+- [ ] Create MoodLogModal component
+- [ ] Build mood selector with 5-point scale (emoji or color-coded)
+- [ ] Add optional energy level input (1-5)
+- [ ] Add optional stress level input (1-5)
+- [ ] Add optional notes textarea
+- [ ] Add date/time picker
+- [ ] Implement form submission
 
 ### 2.8 Medication Logging
 
-- [x] Create MedicationLogModal component
-- [x] List user's active medications with checkboxes
-- [x] Add "taken at" time picker
-- [x] Add optional notes field
-- [x] Implement form submission
+- [ ] Create MedicationLogModal component
+- [ ] List user's active medications with checkboxes
+- [ ] Add "taken at" time picker
+- [ ] Add optional notes field
+- [ ] Implement form submission
 
 ### 2.9 Habit Logging
 
-- [x] Create HabitLogModal component
-- [x] Display habits grouped by tracking type
-- [x] Build boolean habit toggle (yes/no)
-- [x] Build numeric habit input with unit label
-- [x] Build duration habit input (hours/minutes)
-- [x] Add optional notes field
-- [x] Implement form submission
+- [ ] Create HabitLogModal component
+- [ ] Display habits grouped by tracking type
+- [ ] Build boolean habit toggle (yes/no)
+- [ ] Build numeric habit input with unit label
+- [ ] Build duration habit input (hours/minutes)
+- [ ] Add optional notes field
+- [ ] Implement form submission
 
 ### 2.10 TypeScript Types
 
-- [x] Define User type matching backend model
-- [x] Define Symptom and SymptomLog types
-- [x] Define MoodLog type
-- [x] Define Medication and MedicationLog types
-- [x] Define Habit and HabitLog types
-- [x] Define API response wrapper types
+- [ ] Define User type matching backend model
+- [ ] Define Symptom and SymptomLog types
+- [ ] Define MoodLog type
+- [ ] Define Medication and MedicationLog types
+- [ ] Define Habit and HabitLog types
+- [ ] Define API response wrapper types
 
 ---
 

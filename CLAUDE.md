@@ -25,7 +25,7 @@ Run from `backend/` (there is no root `package.json`):
 ## Sources of truth
 
 - `documents/Requirements.md`: data model, full API endpoint list, seed data, phased timeline, and out-of-scope items. Read it before adding a model, endpoint, or screen.
-- `documents/Tasks.md`: phased task checklist, plus the intended folder structure for `backend/` and `frontend/`. Phases 1 and 2 are ticked, but as of 2026-12-21 only 1.1 has actually been done, so check the source before relying on a ticked item.
+- `documents/Tasks.md`: phased task checklist, plus the intended folder structure for `backend/` and `frontend/`. Tick items as they are completed.
 - `documents/wireframes/*.png`: mobile-width layouts for Dashboard, History, Trends, Settings, Log Mood, Log Symptom, and Manage Symptoms. There are none for auth, medication/habit logging, or managing habits/medications; follow the patterns of the existing ones. The wireframes are greyscale, so take colors from the requirements.
 
 ## Planned architecture
