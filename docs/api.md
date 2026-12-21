@@ -74,13 +74,29 @@ Response: `201 Created`
 
 `POST /api/auth/login` (no auth)
 
+Returns `401` if the email or password is wrong.
+
 Request:
 
 ```json
 { "email": "sarah@example.com", "password": "correct horse" }
 ```
 
-Response: `200 OK`, in the same format as Register. Returns `401` if the email or password is wrong.
+Response: `200 OK`
+
+```json
+{
+  "user": {
+    "id": "3f1c1f0e-0d9c-4c86-a7a5-8f2f3a1b7c33",
+    "email": "sarah@example.com",
+    "displayName": "Sarah M.",
+    "timezone": "America/New_York",
+    "createdAt": "2026-12-21T16:30:00.000Z"
+  },
+  "accessToken": "eyJhbGciOi...",
+  "refreshToken": "kX2v9q..."
+}
+```
 
 ### Refresh Access Token
 
@@ -176,7 +192,17 @@ Request:
 { "timezone": "Europe/London" }
 ```
 
-Response: `200 OK` with the updated profile, in the same format as above.
+Response: `200 OK`
+
+```json
+{
+  "id": "3f1c1f0e-0d9c-4c86-a7a5-8f2f3a1b7c33",
+  "email": "sarah@example.com",
+  "displayName": "Sarah M.",
+  "timezone": "Europe/London",
+  "createdAt": "2026-12-21T16:30:00.000Z"
+}
+```
 
 ### Delete Account
 
