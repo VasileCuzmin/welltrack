@@ -222,8 +222,8 @@ The main screen after login. Shows:
 
 ### User
 - `GET /api/users/me`
-- `PATCH /api/users/me`
-- `DELETE /api/users/me`
+- `PATCH /api/users/me` - update display name and timezone
+- `DELETE /api/users/me` - requires the current password
 
 ### Symptoms
 - `GET /api/symptoms` - get all (system + custom, including hidden)

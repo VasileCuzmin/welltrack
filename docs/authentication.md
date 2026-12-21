@@ -11,6 +11,7 @@ All paths are under `backend/`.
 | Routes | `src/routes/auth.routes.ts` | Maps the six `POST /api/auth/*` URLs to controller functions |
 | Controller | `src/controllers/auth.controller.ts` | Validates request bodies with Zod and sends responses |
 | Service | `src/services/auth.service.ts` | Business logic: accounts, sessions, password resets |
+| Service | `src/services/user.service.ts` | `toUserDto`, which keeps the password hash out of responses |
 | Service | `src/services/email.service.ts` | Delivers reset tokens (logs them for now) |
 | Middleware | `src/middleware/auth.middleware.ts` | `requireAuth`, which protects other routes |
 | Middleware | `src/middleware/error.middleware.ts` | Turns thrown `AppError`s into JSON responses |
@@ -18,6 +19,7 @@ All paths are under `backend/`.
 | Utility | `src/utils/token.ts` | Generates and hashes refresh and reset tokens |
 | Utility | `src/utils/password.ts` | Hashes and checks passwords with bcrypt |
 | Utility | `src/utils/validate.ts`, `src/utils/app-error.ts` | Input parsing and client-facing errors |
+| Utility | `src/utils/schemas.ts` | Display name and timezone rules, shared with the user endpoints |
 | Config | `src/config/env.ts`, `src/config/prisma.ts` | `JWT_ACCESS_SECRET` and the shared database client |
 | Types | `src/types/express.d.ts` | Declares `res.locals.userId` |
 | Data | `prisma/schema.prisma` | `User`, `RefreshToken`, `PasswordResetToken` |
@@ -36,6 +38,7 @@ flowchart TD
   service --> token[utils/token]
   service --> jwt[utils/jwt]
   service --> email[email.service]
+  service --> users[user.service]
   service --> db[(PostgreSQL via Prisma)]
 
   client -->|Bearer access token| protected[Protected routes, e.g. /api/symptoms]

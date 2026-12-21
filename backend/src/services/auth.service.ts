@@ -5,14 +5,7 @@ import { signAccessToken } from '../utils/jwt';
 import { hashPassword, verifyPassword } from '../utils/password';
 import { generatePasswordResetToken, generateRefreshToken, hashToken } from '../utils/token';
 import { sendPasswordResetEmail } from './email.service';
-
-export interface UserDto {
-  id: string;
-  email: string;
-  displayName: string;
-  timezone: string;
-  createdAt: Date;
-}
+import { toUserDto, type UserDto } from './user.service';
 
 export interface Session {
   user: UserDto;
@@ -27,18 +20,10 @@ export interface RegisterInput {
   timezone?: string;
 }
 
-const toDto = ({ id, email, displayName, timezone, createdAt }: User): UserDto => ({
-  id,
-  email,
-  displayName,
-  timezone,
-  createdAt,
-});
-
 async function startSession(user: User): Promise<Session> {
   const { token, tokenHash, expiresAt } = generateRefreshToken();
   await prisma.refreshToken.create({ data: { userId: user.id, tokenHash, expiresAt } });
-  return { user: toDto(user), accessToken: signAccessToken(user.id), refreshToken: token };
+  return { user: toUserDto(user), accessToken: signAccessToken(user.id), refreshToken: token };
 }
 
 /**
