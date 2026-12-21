@@ -61,4 +61,5 @@ Run these from `backend/`.
 ## Documentation
 
 - [API reference](docs/api.md)
+- [How authentication works](docs/authentication.md)
 - [Requirements](documents/Requirements.md)

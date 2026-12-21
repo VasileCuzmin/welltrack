@@ -25,7 +25,7 @@ Run from `backend/` (there is no root `package.json`):
 - Read configuration from `env` in `src/config/env.ts`, never from `process.env`. It validates with Zod and exits at startup if anything is invalid. Add new variables there and to `.env.example`.
 - Mount routers on `apiRouter` in `src/routes/index.ts`. Put routes that need a user behind `requireAuth`, which sets `res.locals.userId`. Parse input with `validate(schema, input)`. Throw `AppError` for client errors; `src/middleware/error.middleware.ts` returns them as `{ "error": message, "details"?: [...] }`. Express 5 forwards rejected async handlers to it, so no wrapper is needed.
 - `src/services/symptom.service.ts` is the pattern for resources: scope every query by `userId`, return 404 for other users' rows, 403 for forbidden changes to system rows, and map rows to camelCase DTOs with a per-user `isActive` and `isSystem`.
-- Access tokens are 15-minute JWTs. Refresh tokens (30 days, not rotated on use) and password reset tokens (1 hour, single use) are random strings from `src/utils/token.ts`, not JWTs. Resetting a password revokes all refresh tokens.
+- `docs/authentication.md` explains how the auth files connect; update it when auth changes. Access tokens are 15-minute JWTs. Refresh tokens (30 days, not rotated on use) and password reset tokens (1 hour, single use) are random strings from `src/utils/token.ts`, not JWTs. Resetting a password revokes all refresh tokens.
 - No email provider is chosen; `src/services/email.service.ts` logs reset tokens outside production and sends nothing in production.
 - Emails are trimmed and lowercased before storage and lookup.
 - Test files run one at a time because they share a database; use `resetDatabase` and `createAuthedUser` from `tests/helpers.ts`.
