@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, but only a health check endpoint. `frontend/` is empty.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, access token auth middleware, and the symptom endpoints. There are no auth endpoints yet, so tokens can only be created in code. `frontend/` is empty.
 
 ## Commands
 
@@ -23,7 +23,9 @@ Run from `backend/` (there is no root `package.json`):
 - `src/app.ts` builds the Express app without listening, so tests can import it; `src/index.ts` starts the server.
 - Tests need PostgreSQL running. They use a separate `welltrack_test` database, created and migrated automatically, and wipe its tables. ts-jest does not type-check, so also run `npm run typecheck`.
 - Read configuration from `env` in `src/config/env.ts`, never from `process.env`. It validates with Zod and exits at startup if anything is invalid. Add new variables there and to `.env.example`.
-- Mount routers on `apiRouter` in `src/routes/index.ts`. Errors are returned as `{ "error": message }` by `src/middleware/error.middleware.ts`; Express 5 forwards rejected async handlers to it, so no wrapper is needed.
+- Mount routers on `apiRouter` in `src/routes/index.ts`. Put routes that need a user behind `requireAuth`, which sets `res.locals.userId`. Parse input with `validate(schema, input)`. Throw `AppError` for client errors; `src/middleware/error.middleware.ts` returns them as `{ "error": message, "details"?: [...] }`. Express 5 forwards rejected async handlers to it, so no wrapper is needed.
+- `src/services/symptom.service.ts` is the pattern for resources: scope every query by `userId`, return 404 for other users' rows, 403 for forbidden changes to system rows, and map rows to camelCase DTOs with a per-user `isActive` and `isSystem`.
+- Test files run one at a time because they share a database; use `resetDatabase` and `createAuthedUser` from `tests/helpers.ts`.
 - Prisma 6, ESLint 9, and TypeScript 5 are deliberate: Prisma 7 and ESLint 10 don't support the local Node 23, and typescript-eslint doesn't support TypeScript 7.
 
 ## Sources of truth
@@ -93,3 +95,65 @@ Before marking any task as complete:
 - Frontend tests: cd frontend && npm test
 - Run specific test file: npm test -- path/to/test.ts
 - Run test matching pattern: npm test -- --grep "pattern"
+
+
+## Documentation Requirements
+
+### README.md
+Keep updated with:
+- Quick start instructions (clone, install, run)
+- Environment variables table with descriptions
+- Available npm scripts and what they do
+
+Update README when:
+- Adding new features or endpoints
+- Changing environment variables
+- Adding new npm scripts or dependencies
+
+### Code Comments
+Add comments when:
+- The "why" isn't obvious from the code
+- There's a non-obvious edge case being handled
+- You're working around a bug or limitation
+- The function has complex parameters or return values
+
+Don't add comments when:
+- The code is self-explanatory
+- You'd just be restating what the code does
+
+For exported functions, use JSDoc format:
+/**
+ * Creates a new symptom log for the authenticated user.
+ * @param userId - The ID of the user creating the log
+ * @param data - The symptom log data
+ * @returns The created symptom log with ID
+ * @throws AppError 404 if symptom doesn't exist
+ */
+
+
+ ### API Documentation
+Maintain a simple API reference in /docs/api.md with:
+- Endpoint URL and method
+- Brief description
+- Whether auth is required
+- Request body example (if applicable)
+- Success response example
+
+Format example:
+### Create Symptom Log
+POST /api/symptom-logs (requires auth)
+
+Request:
+{
+  "symptomId": "uuid",
+  "severity": 7,
+  "notes": "Started after lunch"
+}
+
+Response: 201 Created
+{
+  "id": "uuid",
+  "symptomId": "uuid",
+  "severity": 7,
+  ...
+}

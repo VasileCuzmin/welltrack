@@ -1,19 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
 import { seedDefaults } from '../prisma/defaults';
+import { prisma } from '../src/config/prisma';
+import { createUser, resetDatabase } from './helpers';
 
-const prisma = new PrismaClient();
-
-const createUser = () =>
-  prisma.user.create({
-    data: { email: `${randomUUID()}@example.com`, passwordHash: 'x', displayName: 'Test' },
-  });
-
-beforeEach(async () => {
-  await prisma.user.deleteMany();
-  await prisma.symptom.deleteMany();
-  await prisma.habit.deleteMany();
-});
+beforeEach(resetDatabase);
 
 afterAll(() => prisma.$disconnect());
 
