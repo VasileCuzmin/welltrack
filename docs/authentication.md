@@ -1,0 +1,91 @@
+# Authentication Module
+
+This explains how authentication is put together in the backend. For request and response formats, see the [API reference](api.md#authentication).
+
+## Files
+
+All paths are under `backend/`.
+
+| Layer | File | Role |
+| --- | --- | --- |
+| Routes | `src/routes/auth.routes.ts` | Maps the six `POST /api/auth/*` URLs to controller functions |
+| Controller | `src/controllers/auth.controller.ts` | Validates request bodies with Zod and sends responses |
+| Service | `src/services/auth.service.ts` | Business logic: accounts, sessions, password resets |
+| Service | `src/services/email.service.ts` | Delivers reset tokens (logs them for now) |
+| Middleware | `src/middleware/auth.middleware.ts` | `requireAuth`, which protects other routes |
+| Middleware | `src/middleware/error.middleware.ts` | Turns thrown `AppError`s into JSON responses |
+| Utility | `src/utils/jwt.ts` | Signs and verifies access tokens |
+| Utility | `src/utils/token.ts` | Generates and hashes refresh and reset tokens |
+| Utility | `src/utils/password.ts` | Hashes and checks passwords with bcrypt |
+| Utility | `src/utils/validate.ts`, `src/utils/app-error.ts` | Input parsing and client-facing errors |
+| Config | `src/config/env.ts`, `src/config/prisma.ts` | `JWT_ACCESS_SECRET` and the shared database client |
+| Types | `src/types/express.d.ts` | Declares `res.locals.userId` |
+| Data | `prisma/schema.prisma` | `User`, `RefreshToken`, `PasswordResetToken` |
+| Tests | `tests/auth.test.ts` | Endpoint tests against a real database |
+| Tests | `tests/auth-utils.test.ts`, `tests/jwt.test.ts` | Unit tests for the utilities |
+
+## How they connect
+
+```mermaid
+flowchart TD
+  client[Client] -->|POST /api/auth/*| routes[auth.routes]
+  routes --> controller[auth.controller]
+  controller -->|validate| zod[Zod schemas]
+  controller --> service[auth.service]
+  service --> password[utils/password]
+  service --> token[utils/token]
+  service --> jwt[utils/jwt]
+  service --> email[email.service]
+  service --> db[(PostgreSQL via Prisma)]
+
+  client -->|Bearer access token| protected[Protected routes, e.g. /api/symptoms]
+  protected --> middleware[requireAuth]
+  middleware --> jwt
+  middleware --> db
+
+  controller -. throws AppError .-> errors[error.middleware]
+  service -. throws AppError .-> errors
+  middleware -. throws AppError .-> errors
+```
+
+Each layer only calls the one below it. Controllers never touch the database, and services never see `req` or `res`, so they can be tested and reused without HTTP.
+
+## Tokens
+
+There are three kinds of token, and only the access token is a JWT.
+
+| Token | Format | Lifetime | Stored as | Revoked by |
+| --- | --- | --- | --- | --- |
+| Access | JWT signed with `JWT_ACCESS_SECRET` (HS256), user ID in `sub` | 15 minutes | Not stored | Expiry, or deleting the account |
+| Refresh | 32 random bytes, base64url | 30 days | SHA-256 hash in `refresh_tokens` | Logout (that session) or password reset (all sessions) |
+| Password reset | 32 random bytes, base64url | 1 hour, single use | SHA-256 hash in `password_reset_tokens` | Use, or requesting a new one |
+
+Refresh and reset tokens are random strings rather than JWTs because they have to be looked up in the database anyway, to support revocation. That's also why there is no refresh secret.
+
+## Flows
+
+**Register and log in.** The service hashes the password, creates the user, and calls `startSession`. That stores a new refresh token's hash and returns the user with both tokens. Login also deletes the user's expired refresh tokens, but keeps sessions on other devices.
+
+**Calling a protected route.** `requireAuth` reads the `Authorization: Bearer` header, verifies the JWT, and checks that the user still exists. It then sets `res.locals.userId`, which handlers use to scope every query. The database check means a deleted account is locked out immediately rather than after 15 minutes.
+
+**Refreshing.** The client sends the refresh token, the service looks up its hash, and returns a new access token. The refresh token isn't rotated, so several tabs can refresh at once without logging each other out.
+
+**Logging out.** Deletes the refresh token's hash. The current access token keeps working until it expires, so the client should discard it.
+
+**Resetting a password.** Forgot-password replaces any earlier reset token and passes the new one to `email.service`. Reset-password runs in one transaction: it consumes the token, updates the password hash, and deletes all of the user's refresh tokens.
+
+## Patterns
+
+- **Layering:** routes, controllers, services and utilities, as shown above. New resources follow the same structure.
+- **Validate at the edge:** controllers parse every body with `validate(schema, req.body)`. Schemas are strict, so unknown fields are rejected. Emails are trimmed and lowercased there, so services always receive normalized input.
+- **Errors as exceptions:** code throws `AppError(status, message)` and `error.middleware` formats it. Express 5 forwards errors from async handlers, so there is no try/catch in controllers.
+- **Never store secrets in plain text:** passwords use bcrypt (cost 12, or 4 in tests for speed); tokens use SHA-256, which is safe because they are long and random.
+- **Don't reveal which emails exist:** login gives the same error for a wrong password and an unknown email, and compares against a dummy hash so both take the same time. Forgot-password always gives the same response. Register is the exception, since it has to report a taken email (`409`).
+- **Let the database settle races:** the unique email constraint decides simultaneous registrations, and the delete count decides which of two simultaneous resets with the same token wins.
+- **Dependent data cascades:** deleting a user removes their tokens through `onDelete: Cascade` in the schema.
+
+## Known limitations
+
+- No email provider yet: reset tokens are logged outside production, and nothing is sent in production.
+- No rate limiting on these endpoints yet (task 4.5).
+- An access token stays valid for up to 15 minutes after logout or a password reset.
