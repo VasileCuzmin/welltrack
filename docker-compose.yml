@@ -1,0 +1,23 @@
+# Local development database. Credentials match backend/.env.example.
+name: welltrack
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: welltrack
+      POSTGRES_PASSWORD: welltrack
+      POSTGRES_DB: welltrack
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U welltrack -d welltrack']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:
