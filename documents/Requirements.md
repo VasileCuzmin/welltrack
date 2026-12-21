@@ -37,6 +37,13 @@ User
   - display_name
   - timezone (default: UTC)
   - created_at
+
+RefreshToken, PasswordResetToken
+  - id (UUID)
+  - user_id
+  - token_hash (unique; raw tokens are never stored)
+  - expires_at
+  - created_at
 ```
 
 ### Symptoms
@@ -48,6 +55,10 @@ Symptom
   - name
   - category (pain, neurological, digestive, etc.)
   - is_active (boolean)
+
+HiddenSymptom (system symptoms a user has hidden)
+  - user_id
+  - symptom_id
 
 SymptomLog
   - id (UUID)
@@ -94,6 +105,7 @@ MedicationLog
   - taken (boolean)
   - taken_at (optional)
   - notes (optional)
+  - logged_at (set even when not taken)
   - created_at
 ```
 
@@ -107,6 +119,10 @@ Habit
   - tracking_type (boolean | numeric | duration)
   - unit (optional - "hours", "glasses", etc.)
   - is_active (boolean)
+
+HiddenHabit (system habits a user has hidden)
+  - user_id
+  - habit_id
 
 HabitLog
   - id (UUID)

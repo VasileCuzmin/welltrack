@@ -4,15 +4,15 @@
     "module": "node16",
     "moduleResolution": "node16",
     "lib": ["ES2022"],
-    "types": ["node"],
-    "rootDir": "src",
-    "outDir": "dist",
+    "types": ["node", "jest"],
     "strict": true,
+    "isolatedModules": true,
     "noUncheckedIndexedAccess": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src", "prisma", "tests", "prisma.config.ts"]
 }
