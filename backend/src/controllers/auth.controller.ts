@@ -1,17 +1,8 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import * as authService from '../services/auth.service';
+import { displayNameSchema, timezoneSchema } from '../utils/schemas';
 import { validate } from '../utils/validate';
-
-const isTimeZone = (value: string): boolean => {
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: value });
-    // Intl also accepts fixed offsets such as "+02:00", which ignore daylight saving.
-    return /^[a-z]/i.test(value);
-  } catch {
-    return false;
-  }
-};
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 const newPassword = z
@@ -23,8 +14,8 @@ const token = z.string().min(1).max(200);
 const registerSchema = z.strictObject({
   email,
   password: newPassword,
-  displayName: z.string().trim().min(1).max(100).optional(),
-  timezone: z.string().refine(isTimeZone, 'Must be an IANA time zone').optional(),
+  displayName: displayNameSchema.optional(),
+  timezone: timezoneSchema.optional(),
 });
 const loginSchema = z.strictObject({ email, password: z.string().min(1).max(200) });
 const refreshTokenSchema = z.strictObject({ refreshToken: token });
