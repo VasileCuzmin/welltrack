@@ -1,6 +1,6 @@
 # API Reference
 
-Requests and responses use JSON. Endpoints marked "requires auth" need an `Authorization: Bearer <access token>` header. Access tokens last 15 minutes. There is no endpoint that issues them yet.
+Requests and responses use JSON. Endpoints marked "requires auth" need an `Authorization: Bearer <access token>` header. Access tokens last 15 minutes. Use the refresh token to get a new one.
 
 ## Errors
 
@@ -16,9 +16,10 @@ Errors have an `error` message. Validation errors also list the `details`; `fiel
 | Status | Meaning |
 | --- | --- |
 | 400 | Invalid input or malformed JSON |
-| 401 | Access token missing, invalid, or expired, or the account was deleted |
+| 401 | Wrong login details, or a token that is missing, invalid, or expired |
 | 403 | Not allowed for a system default |
 | 404 | Not found, or belongs to another user |
+| 409 | Email is already registered |
 
 ## Health
 
@@ -31,6 +32,119 @@ Response: `200 OK`
 ```json
 { "status": "ok" }
 ```
+
+## Authentication
+
+Emails are case-insensitive. New passwords must be at least 8 characters and at most 72 bytes.
+
+### Register
+
+`POST /api/auth/register` (no auth)
+
+Creates an account and logs in. `displayName` is optional and defaults to the part of the email before the @. `timezone` is an optional IANA name and defaults to `UTC`. Returns `409` if the email is already registered.
+
+Request:
+
+```json
+{
+  "email": "sarah@example.com",
+  "password": "correct horse",
+  "displayName": "Sarah M.",
+  "timezone": "America/New_York"
+}
+```
+
+Response: `201 Created`
+
+```json
+{
+  "user": {
+    "id": "3f1c1f0e-0d9c-4c86-a7a5-8f2f3a1b7c33",
+    "email": "sarah@example.com",
+    "displayName": "Sarah M.",
+    "timezone": "America/New_York",
+    "createdAt": "2026-12-21T16:30:00.000Z"
+  },
+  "accessToken": "eyJhbGciOi...",
+  "refreshToken": "kX2v9q..."
+}
+```
+
+### Log In
+
+`POST /api/auth/login` (no auth)
+
+Request:
+
+```json
+{ "email": "sarah@example.com", "password": "correct horse" }
+```
+
+Response: `200 OK`, in the same format as Register. Returns `401` if the email or password is wrong.
+
+### Refresh Access Token
+
+`POST /api/auth/refresh` (no auth)
+
+The refresh token lasts 30 days from login and can be reused. Returns `401` if it has expired or been revoked; the user then has to log in again.
+
+Request:
+
+```json
+{ "refreshToken": "kX2v9q..." }
+```
+
+Response: `200 OK`
+
+```json
+{ "accessToken": "eyJhbGciOi..." }
+```
+
+### Log Out
+
+`POST /api/auth/logout` (no auth)
+
+Revokes the refresh token, ending that session only. Existing access tokens keep working until they expire, so the client should discard them.
+
+Request:
+
+```json
+{ "refreshToken": "kX2v9q..." }
+```
+
+Response: `204 No Content`, even if the token was already invalid.
+
+### Forgot Password
+
+`POST /api/auth/forgot-password` (no auth)
+
+Creates a reset token that lasts 1 hour and replaces any earlier one. Email isn't set up yet: outside production, the token is printed to the server console.
+
+Request:
+
+```json
+{ "email": "sarah@example.com" }
+```
+
+Response: `200 OK`, whether or not the email is registered
+
+```json
+{ "message": "If that email is registered, a password reset has been sent" }
+```
+
+### Reset Password
+
+`POST /api/auth/reset-password` (no auth)
+
+Sets a new password and revokes all of the user's refresh tokens. Returns `400` if the reset token is invalid, expired, or already used.
+
+Request:
+
+```json
+{ "token": "Zp81Lw...", "password": "new battery staple" }
+```
+
+Response: `204 No Content`
 
 ## Symptoms
 

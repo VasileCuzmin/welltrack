@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, access token auth middleware, and the symptom endpoints. There are no auth endpoints yet, so tokens can only be created in code. `frontend/` is empty.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, and the symptom endpoints. `frontend/` is empty.
 
 ## Commands
 
 Run from `backend/` (there is no root `package.json`):
 
-- `npm install`, then copy `.env.example` to `.env` and fill in the JWT secrets
+- `npm install`, then copy `.env.example` to `.env` and fill in `JWT_ACCESS_SECRET`
 - `docker compose up -d --wait` (from the repo root): PostgreSQL on localhost:5432
 - `npm run db:migrate -- --name <name>`: create and apply a migration after changing `prisma/schema.prisma`; `npm run db:seed`: add missing system defaults
 - `npm test`; one file: `npm test -- tests/health.test.ts`; by test name: `npm test -- -t "pattern"`
@@ -25,6 +25,9 @@ Run from `backend/` (there is no root `package.json`):
 - Read configuration from `env` in `src/config/env.ts`, never from `process.env`. It validates with Zod and exits at startup if anything is invalid. Add new variables there and to `.env.example`.
 - Mount routers on `apiRouter` in `src/routes/index.ts`. Put routes that need a user behind `requireAuth`, which sets `res.locals.userId`. Parse input with `validate(schema, input)`. Throw `AppError` for client errors; `src/middleware/error.middleware.ts` returns them as `{ "error": message, "details"?: [...] }`. Express 5 forwards rejected async handlers to it, so no wrapper is needed.
 - `src/services/symptom.service.ts` is the pattern for resources: scope every query by `userId`, return 404 for other users' rows, 403 for forbidden changes to system rows, and map rows to camelCase DTOs with a per-user `isActive` and `isSystem`.
+- Access tokens are 15-minute JWTs. Refresh tokens (30 days, not rotated on use) and password reset tokens (1 hour, single use) are random strings from `src/utils/token.ts`, not JWTs. Resetting a password revokes all refresh tokens.
+- No email provider is chosen; `src/services/email.service.ts` logs reset tokens outside production and sends nothing in production.
+- Emails are trimmed and lowercased before storage and lookup.
 - Test files run one at a time because they share a database; use `resetDatabase` and `createAuthedUser` from `tests/helpers.ts`.
 - Prisma 6, ESLint 9, and TypeScript 5 are deliberate: Prisma 7 and ESLint 10 don't support the local Node 23, and typescript-eslint doesn't support TypeScript 7.
 

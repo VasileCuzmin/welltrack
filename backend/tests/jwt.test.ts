@@ -23,7 +23,7 @@ describe('access tokens', () => {
 
   it.each([
     ['garbage', 'not-a-token'],
-    ['another secret', jwt.sign({}, env.JWT_REFRESH_SECRET, { subject: userId })],
+    ['another secret', jwt.sign({}, 'x'.repeat(48), { subject: userId })],
     ['no signature', jwt.sign({}, '', { subject: userId, algorithm: 'none' })],
     ['no subject', jwt.sign({}, env.JWT_ACCESS_SECRET)],
   ])('rejects a token with %s', (_name, token) => {
