@@ -37,9 +37,9 @@ This document breaks down the WellTrack requirements into actionable development
 
 ### 1.3 Authentication System
 
-- [ ] Create auth middleware to verify JWT tokens
+- [x] Create auth middleware to verify JWT tokens
 - [ ] Create utility function for hashing passwords with bcrypt
-- [ ] Create utility function for generating access tokens (short-lived)
+- [x] Create utility function for generating access tokens (short-lived)
 - [ ] Create utility function for generating refresh tokens (long-lived)
 - [ ] Implement `POST /api/auth/register` - validate input, check email uniqueness, hash password, create user, return tokens
 - [ ] Implement `POST /api/auth/login` - validate credentials, return tokens
@@ -58,11 +58,11 @@ This document breaks down the WellTrack requirements into actionable development
 
 ### 1.5 Symptom Endpoints
 
-- [ ] Implement `GET /api/symptoms` - return system defaults + user's custom symptoms
-- [ ] Implement `POST /api/symptoms` - create custom symptom for user
-- [ ] Implement `PATCH /api/symptoms/:id` - update symptom (name, category, is_active)
-- [ ] Implement `DELETE /api/symptoms/:id` - delete custom symptom (prevent deleting system defaults)
-- [ ] Add validation: users can only modify their own symptoms
+- [x] Implement `GET /api/symptoms` - return system defaults + user's custom symptoms
+- [x] Implement `POST /api/symptoms` - create custom symptom for user
+- [x] Implement `PATCH /api/symptoms/:id` - update symptom (name, category, is_active)
+- [x] Implement `DELETE /api/symptoms/:id` - delete custom symptom (prevent deleting system defaults)
+- [x] Add validation: users can only modify their own symptoms
 
 ### 1.6 Symptom Log Endpoints
 
@@ -111,7 +111,7 @@ This document breaks down the WellTrack requirements into actionable development
 
 - [x] Set up Jest for backend testing
 - [ ] Write tests for auth endpoints (register, login, token refresh)
-- [ ] Write tests for CRUD operations on at least one resource (e.g., symptoms)
+- [x] Write tests for CRUD operations on at least one resource (e.g., symptoms)
 - [ ] Test date filtering and pagination on log endpoints
 - [ ] Document API endpoints in README or simple API docs
 

@@ -226,10 +226,10 @@ The main screen after login. Shows:
 - `DELETE /api/users/me`
 
 ### Symptoms
-- `GET /api/symptoms` - get all (system + custom)
+- `GET /api/symptoms` - get all (system + custom, including hidden)
 - `POST /api/symptoms` - create custom
-- `PATCH /api/symptoms/:id` - update
-- `DELETE /api/symptoms/:id` - delete custom
+- `PATCH /api/symptoms/:id` - update custom, or hide/show system (`isActive` only, per user)
+- `DELETE /api/symptoms/:id` - delete custom (also deletes its logs)
 
 ### Symptom Logs
 - `GET /api/symptom-logs?startDate=&endDate=&limit=&offset=`
