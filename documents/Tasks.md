@@ -162,6 +162,7 @@ This document breaks down the WellTrack requirements into actionable development
 - [ ] Build "Today's Summary" section showing logged items
 - [ ] Create quick-add buttons for each log type (symptoms, mood, meds, habits)
 - [ ] Show "days logged this week" streak indicator
+- [x] Add a "Your Stats" card (streak, 30-day mood average, most logged symptoms, totals) from `GET /api/users/me/stats`
 - [ ] Fetch and display today's logs on mount
 
 ### 2.6 Symptom Logging
