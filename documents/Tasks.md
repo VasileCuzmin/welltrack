@@ -130,11 +130,11 @@ This document breaks down the WellTrack requirements into actionable development
 
 ### 2.2 Authentication State & Routing
 
-- [ ] Create AuthContext for managing user state and tokens
-- [ ] Implement token storage (localStorage or httpOnly cookies)
-- [ ] Create ProtectedRoute component to guard authenticated pages
-- [ ] Set up React Router with public and protected routes
-- [ ] Implement automatic token refresh on 401 responses
+- [x] Create AuthContext for managing user state and tokens
+- [x] Implement token storage (access token in memory, refresh token in localStorage)
+- [x] Create ProtectedRoute component to guard authenticated pages
+- [x] Set up React Router with public and protected routes
+- [x] Implement automatic token refresh on 401 responses
 
 ### 2.3 Auth Pages
 
@@ -345,6 +345,7 @@ This document breaks down the WellTrack requirements into actionable development
 - [ ] Review CORS configuration
 - [ ] Ensure JWT secrets are strong and properly stored
 - [ ] Add security headers (helmet.js)
+- [ ] Move the refresh token from localStorage to an httpOnly cookie, so injected scripts can't read it (see "Known limitations" in `docs/authentication.md`)
 
 ### 4.6 Testing
 

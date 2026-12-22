@@ -87,8 +87,28 @@ Refresh and reset tokens are random strings rather than JWTs because they have t
 - **Let the database settle races:** the unique email constraint decides simultaneous registrations, and the delete count decides which of two simultaneous resets with the same token wins.
 - **Dependent data cascades:** deleting a user removes their tokens through `onDelete: Cascade` in the schema.
 
+## Frontend
+
+All paths are under `frontend/src/`.
+
+| File | Role |
+| --- | --- |
+| `services/session.ts` | Holds the tokens and refreshes the access token |
+| `services/api.ts` | Sends the access token; on a 401, refreshes once and retries |
+| `services/auth.ts` | Login, register, logout and loading the current user |
+| `context/AuthProvider.tsx`, `hooks/useAuth.ts` | Login state for components, restored from a saved session on startup |
+| `components/ProtectedRoute.tsx`, `components/PublicOnlyRoute.tsx` | Route guards in `App.tsx` |
+
+- **Storage:** the access token is kept only in memory. The refresh token is in `localStorage` so users stay logged in across visits. A script injected into the page could read it, so httpOnly cookies would be safer, but they need backend changes.
+- **Startup:** if a refresh token is stored, the app shows a loading screen while it loads `/users/me`. That request has no access token yet, so it gets a 401 and triggers a refresh.
+- **Refresh:** concurrent requests that get a 401 share one refresh, and each request is retried at most once. If the backend rejects the refresh token, the session is cleared and the app returns to the login page. If the backend can't be reached, the tokens are kept.
+
 ## Known limitations
 
 - No email provider yet: reset tokens are logged outside production, and nothing is sent in production.
 - No rate limiting on these endpoints yet (task 4.5).
 - An access token stays valid for up to 15 minutes after logout or a password reset.
+- **Refresh token in `localStorage` (revisit before the beta; tracked in task 4.5).** Any script running on the page can read `localStorage`, so a cross-site scripting (XSS) bug would let an attacker steal the refresh token and stay logged in as the user for up to 30 days. The access token is safer because it lives only in memory and expires after 15 minutes.
+  - *Why it was done this way:* the backend returns tokens in the JSON body, and keeping users logged in across visits needed somewhere to store the refresh token.
+  - *The fix:* have the backend set the refresh token as an `httpOnly`, `Secure`, `SameSite` cookie scoped to `/api/auth`, and read it from there in `refresh` and `logout`. The frontend then stops storing it, and `services/session.ts` sends requests with credentials instead. Cookies bring cross-site request forgery (CSRF) into play, so `SameSite` (or a CSRF token, if the frontend and API end up on different sites) is part of the change.
+  - *Until then:* React escapes rendered text by default, so avoid `dangerouslySetInnerHTML` and keep third-party scripts to a minimum.
