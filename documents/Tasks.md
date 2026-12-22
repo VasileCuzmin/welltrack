@@ -55,6 +55,8 @@ This document breaks down the WellTrack requirements into actionable development
 - [x] Implement `GET /api/users/me` - return authenticated user's profile
 - [x] Implement `PATCH /api/users/me` - update display_name and timezone
 - [x] Implement `DELETE /api/users/me` - cascade delete all user data and account
+- [x] Implement `GET /api/users/me/stats` - mood average, top symptoms, streak and log totals
+- [x] Add a demo seed with 30 days of mood and symptom logs (`npm run db:seed:demo`)
 
 ### 1.5 Symptom Endpoints
 

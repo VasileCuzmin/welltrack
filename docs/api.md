@@ -218,6 +218,32 @@ Request:
 
 Response: `204 No Content`
 
+### Get Statistics
+
+`GET /api/users/me/stats` (requires auth)
+
+Summarizes the user's logs. Days follow the user's `timezone`. `mood` and `topSymptoms` cover the last 30 days including today (`period`), excluding entries dated in the future.
+
+- `mood.average` is the mean mood score (1-5), rounded to two decimals, or `null` with no logs.
+- `topSymptoms` lists up to five symptoms, most logged first; ties are ordered by name.
+- `streak.days` counts consecutive days with at least one log of any type, ending today. If nothing is logged yet today, a streak that ended yesterday still counts, with `loggedToday: false`.
+- `totals` counts all logs ever, by type.
+
+Response: `200 OK`
+
+```json
+{
+  "period": { "days": 30, "from": "2026-11-23", "to": "2026-12-22" },
+  "mood": { "average": 2.66, "logCount": 35 },
+  "topSymptoms": [
+    { "symptomId": "7e31b7c5-3b77-4edc-a859-e0e00b620369", "name": "Fatigue", "count": 23 },
+    { "symptomId": "54b675e9-29bf-4ad0-a545-7a20faa008ff", "name": "Headache", "count": 13 }
+  ],
+  "streak": { "days": 9, "loggedToday": true },
+  "totals": { "symptom": 57, "mood": 35, "medication": 0, "habit": 0, "all": 92 }
+}
+```
+
 ## Symptoms
 
 System symptoms (`isSystem: true`) are shared defaults. Custom symptoms are visible only to the user who created them. `isActive` is `false` when the current user has hidden the symptom.

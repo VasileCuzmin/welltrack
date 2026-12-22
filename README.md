@@ -37,6 +37,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```sh
 npx prisma migrate deploy     # apply migrations
 npm run db:seed               # add default symptoms and habits
+npm run db:seed:demo          # optional: a demo account with 30 days of logs
 ```
 
 **4. Run the dev server.**
@@ -94,6 +95,7 @@ Backend scripts, run from `backend/`:
 | `npm run format:check` | Check formatting without changing files |
 | `npm run db:migrate` | After editing `prisma/schema.prisma`: create a migration and apply it |
 | `npm run db:seed` | Add any missing default symptoms and habits |
+| `npm run db:seed:demo` | Create `demo@example.com` (password `welltrack-demo`) with 30 days of mood and symptom logs, replacing any earlier demo account. Refuses to run in production |
 
 Frontend scripts, run from `frontend/`:
 
