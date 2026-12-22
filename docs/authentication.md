@@ -108,3 +108,7 @@ All paths are under `frontend/src/`.
 - No email provider yet: reset tokens are logged outside production, and nothing is sent in production.
 - No rate limiting on these endpoints yet (task 4.5).
 - An access token stays valid for up to 15 minutes after logout or a password reset.
+- **Refresh token in `localStorage` (revisit before the beta; tracked in task 4.5).** Any script running on the page can read `localStorage`, so a cross-site scripting (XSS) bug would let an attacker steal the refresh token and stay logged in as the user for up to 30 days. The access token is safer because it lives only in memory and expires after 15 minutes.
+  - *Why it was done this way:* the backend returns tokens in the JSON body, and keeping users logged in across visits needed somewhere to store the refresh token.
+  - *The fix:* have the backend set the refresh token as an `httpOnly`, `Secure`, `SameSite` cookie scoped to `/api/auth`, and read it from there in `refresh` and `logout`. The frontend then stops storing it, and `services/session.ts` sends requests with credentials instead. Cookies bring cross-site request forgery (CSRF) into play, so `SameSite` (or a CSRF token, if the frontend and API end up on different sites) is part of the change.
+  - *Until then:* React escapes rendered text by default, so avoid `dangerouslySetInnerHTML` and keep third-party scripts to a minimum.

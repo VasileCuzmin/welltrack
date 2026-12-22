@@ -345,6 +345,7 @@ This document breaks down the WellTrack requirements into actionable development
 - [ ] Review CORS configuration
 - [ ] Ensure JWT secrets are strong and properly stored
 - [ ] Add security headers (helmet.js)
+- [ ] Move the refresh token from localStorage to an httpOnly cookie, so injected scripts can't read it (see "Known limitations" in `docs/authentication.md`)
 
 ### 4.6 Testing
 
