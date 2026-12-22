@@ -28,7 +28,7 @@ describe('routing', () => {
     renderAt('/');
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
-    expect(await screen.findByText('Welcome, Sam.')).toBeInTheDocument();
+    expect(await screen.findByText('Welcome, Sam')).toBeInTheDocument();
     expect(currentPath()).toBe('/');
   });
 
@@ -37,7 +37,7 @@ describe('routing', () => {
     async (path) => {
       restoreSession();
       renderAt(path);
-      expect(await screen.findByText('Welcome, Sam.')).toBeInTheDocument();
+      expect(await screen.findByText('Welcome, Sam')).toBeInTheDocument();
       expect(currentPath()).toBe('/');
     },
   );
@@ -60,7 +60,7 @@ describe('routing', () => {
   it('sends unknown paths to the dashboard', async () => {
     restoreSession();
     renderAt('/no-such-page');
-    expect(await screen.findByText('Welcome, Sam.')).toBeInTheDocument();
+    expect(await screen.findByText('Welcome, Sam')).toBeInTheDocument();
     expect(currentPath()).toBe('/');
   });
 
@@ -68,7 +68,8 @@ describe('routing', () => {
     restoreSession();
     renderAt('/');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
 
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
     expect(backend.refreshTokens.size).toBe(0);

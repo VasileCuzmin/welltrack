@@ -16,7 +16,7 @@ const fill = async (values: Record<string, string>) => {
 };
 const click = (name: string) => user.click(screen.getByRole('button', { name }));
 const alert = () => screen.findByRole('alert');
-const dashboard = () => screen.findByText(`Welcome, ${testUser.displayName}.`);
+const dashboard = () => screen.findByText(`Welcome, ${testUser.displayName}`);
 
 beforeEach(() => {
   clearSession();
