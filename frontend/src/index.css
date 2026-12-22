@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/*
+ * Soft teal and sage rather than harsh blues, to keep the app calm and non-clinical.
+ * Generates utilities such as bg-teal-500 and text-sage-700.
+ */
+@theme {
+  --color-teal-50: #effaf8;
+  --color-teal-100: #d6f1ec;
+  --color-teal-200: #afe2da;
+  --color-teal-300: #7fcdc2;
+  --color-teal-400: #52b3a7;
+  --color-teal-500: #3a988d;
+  --color-teal-600: #2e7a72;
+  --color-teal-700: #29625c;
+  --color-teal-800: #254f4b;
+  --color-teal-900: #22423f;
+
+  --color-sage-50: #f5f7f3;
+  --color-sage-100: #e8ede3;
+  --color-sage-200: #d2dcc8;
+  --color-sage-300: #b3c3a4;
+  --color-sage-400: #93a77f;
+  --color-sage-500: #778c63;
+  --color-sage-600: #5d704d;
+  --color-sage-700: #4a5a3e;
+  --color-sage-800: #3d4935;
+  --color-sage-900: #343e2e;
+
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-sage-50 text-stone-800 antialiased;
+  }
+}
