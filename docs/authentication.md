@@ -77,6 +77,43 @@ Refresh and reset tokens are random strings rather than JWTs because they have t
 
 **Resetting a password.** Forgot-password replaces any earlier reset token and passes the new one to `email.service`. Reset-password runs in one transaction: it consumes the token, updates the password hash, and deletes all of the user's refresh tokens.
 
+## Login, step by step
+
+This traces one `POST /api/auth/login` from the browser to the database and back. Backend paths are under `backend/`, frontend paths under `frontend/src/`.
+
+```
+LoginPage ─► AuthProvider.login ─► services/auth.ts ─► api (axios) ─► Vite proxy /api
+                                                                          │
+   ┌──────────────────────────────────────────────────────────────────────┘
+   ▼  backend
+app.ts (JSON body parser) ─► routes/index.ts (/auth) ─► auth.routes.ts (POST /login)
+   ─► auth.controller.ts (validate input) ─► auth.service.ts (the logic)
+         ├─ prisma: find the user ............................ SELECT users
+         ├─ password.ts: bcrypt compare
+         ├─ prisma: remove the user's expired refresh tokens .. DELETE refresh_tokens
+         ├─ token.ts: new refresh token ─► prisma ............ INSERT refresh_tokens
+         └─ jwt.ts: sign the access token
+   ◄─ 200 { user, accessToken, refreshToken }
+   ◄─ or, on any thrown error: error.middleware.ts ─► { error, details? }
+```
+
+1. **The browser sends the request.** `pages/LoginPage.tsx` validates the form and calls `login()` from `useAuth()`. `context/AuthProvider.tsx` calls `login` in `services/auth.ts`, which posts `{ email, password }` through `api` with `skipAuthRefresh: true`: on this request a 401 means wrong credentials, not an expired token, so it must not trigger a refresh. In development, Vite forwards `/api` to the backend on port 3000.
+2. **Express routes it.** In `src/app.ts`, `express.json()` parses the body (malformed JSON becomes a 400), and `/api` goes to `apiRouter`. `src/routes/index.ts` sends `/auth` to `authRouter`, and `src/routes/auth.routes.ts` sends `POST /login` to `authController.login`. There's no `requireAuth`, since the caller isn't logged in yet.
+3. **The controller checks the input.** `loginSchema` in `src/controllers/auth.controller.ts` is strict, so unknown keys are rejected. It trims and lowercases the email, matching how emails are stored, and only requires the password to be 1 to 200 characters: the new-password rules apply when setting a password, not when logging in. `validate()` returns the parsed body or throws `AppError(400, 'Validation failed', details)` listing the bad fields. The controller then passes the clean values to the service and sends what it returns with `res.json`. It deals only with HTTP.
+4. **The service does the work.** `login` in `src/services/auth.service.ts`:
+   1. Finds the user with `prisma.user.findUnique({ where: { email } })`, using the shared client from `src/config/prisma.ts` and the unique index on `users.email`.
+   2. Checks the password with `verifyPassword` (`src/utils/password.ts`). If there's no such user, it still compares against a dummy hash, so response times don't reveal which emails are registered.
+   3. Throws `AppError(401, 'Invalid email or password')` for a wrong email or password alike.
+   4. Deletes this user's expired refresh tokens. Valid ones stay, so logging in on one device doesn't log out another.
+   5. Calls `startSession`, which:
+      - creates a refresh token (`src/utils/token.ts`) and stores only its SHA-256 hash in `refresh_tokens`;
+      - maps the user through `toUserDto` (`src/services/user.service.ts`), which leaves out `passwordHash`;
+      - signs a 15-minute access token with `signAccessToken` (`src/utils/jwt.ts`).
+5. **The response goes back.** It is a `200` with `{ user, accessToken, refreshToken }`. The raw refresh token appears only in this response and is never stored. In the browser, `saveSession` (`services/session.ts`) keeps the access token in memory and the refresh token in `localStorage`.
+6. **Errors take a different path.** Controllers have no try/catch: Express 5 passes the rejected promise to `errorHandler` in `src/middleware/error.middleware.ts`. An `AppError` becomes its status and `{ error, details? }`, Express's own 4xx errors (such as bad JSON) keep their status, and anything else is logged and returned as a plain 500.
+
+The login touches the database three times: the user lookup, the delete of expired tokens and the insert of the new one. They don't need a transaction, because a failed insert leaves nothing half done. Requests after login send `Authorization: Bearer <accessToken>`, which `requireAuth` checks as described under [Flows](#flows). `tests/auth.test.ts` covers this endpoint.
+
 ## Patterns
 
 - **Layering:** routes, controllers, services and utilities, as shown above. New resources follow the same structure.
