@@ -87,6 +87,22 @@ Refresh and reset tokens are random strings rather than JWTs because they have t
 - **Let the database settle races:** the unique email constraint decides simultaneous registrations, and the delete count decides which of two simultaneous resets with the same token wins.
 - **Dependent data cascades:** deleting a user removes their tokens through `onDelete: Cascade` in the schema.
 
+## Frontend
+
+All paths are under `frontend/src/`.
+
+| File | Role |
+| --- | --- |
+| `services/session.ts` | Holds the tokens and refreshes the access token |
+| `services/api.ts` | Sends the access token; on a 401, refreshes once and retries |
+| `services/auth.ts` | Login, register, logout and loading the current user |
+| `context/AuthProvider.tsx`, `hooks/useAuth.ts` | Login state for components, restored from a saved session on startup |
+| `components/ProtectedRoute.tsx`, `components/PublicOnlyRoute.tsx` | Route guards in `App.tsx` |
+
+- **Storage:** the access token is kept only in memory. The refresh token is in `localStorage` so users stay logged in across visits. A script injected into the page could read it, so httpOnly cookies would be safer, but they need backend changes.
+- **Startup:** if a refresh token is stored, the app shows a loading screen while it loads `/users/me`. That request has no access token yet, so it gets a 401 and triggers a refresh.
+- **Refresh:** concurrent requests that get a 401 share one refresh, and each request is retried at most once. If the backend rejects the refresh token, the session is cleared and the app returns to the login page. If the backend can't be reached, the tokens are kept.
+
 ## Known limitations
 
 - No email provider yet: reset tokens are logged outside production, and nothing is sent in production.

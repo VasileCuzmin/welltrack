@@ -2,7 +2,7 @@
 
 A symptom and wellness tracker for people with chronic health conditions. Built with React, Express, and PostgreSQL.
 
-The project is in early development. The backend currently has authentication, user profile, and symptom endpoints; the frontend is set up but has no screens yet. See [the task list](documents/Tasks.md) for progress.
+The project is in early development. The backend currently has authentication, user profile, and symptom endpoints; the frontend handles login state and routing, but its screens aren't built yet. See [the task list](documents/Tasks.md) for progress.
 
 ## Quick start
 

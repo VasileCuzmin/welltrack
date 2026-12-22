@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme and API client set up, but no screens or routing yet.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme, API client, login state and routing set up; the auth pages are placeholders until task 2.3 and the dashboard is a stub.
 
 ## Commands
 
@@ -42,7 +42,10 @@ Frontend, run from `frontend/`:
 ## Frontend conventions
 
 - Folders follow `documents/Tasks.md`: `components`, `pages`, `hooks`, `services`, `context`, `types`. Tests sit next to the file they test as `*.test.ts(x)`.
-- Call the backend only through `api` in `src/services/api.ts`. It adds the access token from the getter registered with `setAccessTokenGetter`, and every failure rejects with `ApiError` (`status`, `message` safe to show, field `details`; status 0 means no response).
+- Call the backend only through `api` in `src/services/api.ts`. It sends the access token, and on a 401 refreshes it once and retries. Every failure rejects with `ApiError` (`status`, `message` safe to show, field `details`; status 0 means no response). Pass `{ skipAuthRefresh: true }` for requests whose 401 means wrong credentials.
+- Tokens are managed only by `src/services/session.ts`: the access token is kept in memory, the refresh token in `localStorage`. Refreshes are shared between concurrent requests; a rejected refresh clears the session, a network failure keeps it.
+- Read login state with `useAuth()` (`status`: `loading` | `authenticated` | `unauthenticated`). Put pages for logged-in users under `ProtectedRoute` in `src/App.tsx`, and login-type pages under `PublicOnlyRoute`.
+- Tests for anything that calls the API use `fakeBackend()` from `src/test/fakeBackend.ts`; reset with `clearSession()` and `localStorage.clear()` in `beforeEach`.
 - Use the theme colors from `src/index.css` (`teal-*`, `sage-*`); the stock Tailwind teal is replaced by the softer one.
 - Uses `react-router` v8, which replaces `react-router-dom`. TypeScript 7, Vite 8, Vitest 5 with happy-dom (jsdom doesn't support Node 23).
 
