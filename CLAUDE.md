@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme, API client, login state and routing set up; login, registration and password reset pages work, and logged-in pages share a layout with navigation; the dashboard, History, Trends and Settings are placeholders.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme, API client, login state and routing set up; login, registration and password reset pages work, and logged-in pages share a layout with navigation; the dashboard shows a "Your Stats" card; History, Trends and Settings are placeholders.
 
 ## Commands
 
@@ -47,8 +47,9 @@ Frontend, run from `frontend/`:
 - Tokens are managed only by `src/services/session.ts`: the access token is kept in memory, the refresh token in `localStorage`. Refreshes are shared between concurrent requests; a rejected refresh clears the session, a network failure keeps it.
 - Read login state with `useAuth()` (`status`: `loading` | `authenticated` | `unauthenticated`). Put pages for logged-in users under `ProtectedRoute` in `src/App.tsx`, and login-type pages under `PublicOnlyRoute`.
 - Logged-in pages go inside the `AppLayout` route in `src/App.tsx`. It renders the header (title from `src/components/navItems.ts`, which also sets `document.title`), a sidebar from `md` up and a bottom tab bar below it, plus the account menu. The tabs follow the wireframes (Home, History, Trends, Settings); there is no Log tab, because logging starts from the dashboard. Pages inside the layout shouldn't render their own `h1`.
+- Data that a page loads goes through a service in `src/services/` and a hook in `src/hooks/` returning a `loading` | `success` | `error` state with `retry` (see `useUserStats`). Show a skeleton while loading, and on error a message with a "Try again" button; show `ApiError.message` only for status 0 (no connection), since server messages like "Internal server error" aren't meant for users. Number, plural and date formatting helpers are in `src/utils/format.ts`; YYYY-MM-DD days from the backend are already in the user's time zone, so format them as UTC.
 - Forms use react-hook-form with `zodResolver` and `mode: 'onTouched'`, built from `TextField`, `SubmitButton` (loading state) and `FormAlert`. Field rules shared with the backend (email, new password) are in `src/utils/validation.ts`. On failure, `applyApiError` puts server field errors on the matching fields and returns any other message for a `FormAlert`.
-- Tests for anything that calls the API use `fakeBackend()` from `src/test/fakeBackend.ts`; reset with `clearSession()` and `localStorage.clear()` in `beforeEach`. `backend.hold(route)` pauses a request to test loading states. Render whole pages with `renderApp(path)` from `src/test/renderApp.tsx`.
+- Tests for anything that calls the API use `fakeBackend()` from `src/test/fakeBackend.ts`; reset with `clearSession()` and `localStorage.clear()` in `beforeEach`. `backend.hold(route)` pauses a request to test loading states; `backend.unreachable` and `backend.broken` make a route fail with a network error or a 500. Render whole pages with `renderApp(path)` from `src/test/renderApp.tsx`.
 - Use the theme colors from `src/index.css` (`teal-*`, `sage-*`); the stock Tailwind teal is replaced by the softer one.
 - Uses `react-router` v8, which replaces `react-router-dom`. TypeScript 7, Vite 8, Vitest 5 with happy-dom (jsdom doesn't support Node 23).
 

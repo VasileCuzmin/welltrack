@@ -6,6 +6,7 @@ import {
 } from 'axios';
 import { api } from '../services/api';
 import { authClient } from '../services/session';
+import type { UserStats } from '../types/stats';
 import type { User } from '../types/user';
 
 export const testUser: User = {
@@ -17,13 +18,26 @@ export const testUser: User = {
 };
 
 export const PASSWORD = 'correct horse';
+/** What the fake stats endpoint returns unless a test changes `backend.stats`. */
+export const sampleStats: UserStats = {
+  period: { days: 30, from: '2026-11-23', to: '2026-12-22' },
+  mood: { average: 3.66, logCount: 35 },
+  topSymptoms: [
+    { symptomId: 's-fatigue', name: 'Fatigue', count: 24 },
+    { symptomId: 's-headache', name: 'Headache', count: 12 },
+    { symptomId: 's-fog', name: 'Brain Fog', count: 1 },
+  ],
+  streak: { days: 9, loggedToday: true },
+  totals: { symptom: 1234, mood: 35, medication: 1, habit: 0, all: 1270 },
+};
+
 /** Registering this email fails because it is taken. */
 export const TAKEN_EMAIL = 'taken@example.com';
 /** The only password reset token the fake backend accepts. */
 export const RESET_TOKEN = 'valid-reset-token';
 
 /**
- * Installs an in-memory imitation of the backend's auth endpoints on both axios instances.
+ * Installs an in-memory imitation of the backend's auth, profile and stats endpoints on both axios instances.
  * @returns The backend's state, which tests can inspect and change
  */
 export function fakeBackend() {
@@ -35,6 +49,9 @@ export function fakeBackend() {
     calls: [] as string[],
     /** Routes, such as "post /auth/refresh", that fail as if the network were down. */
     unreachable: new Set<string>(),
+    /** Routes that fail with a 500, as if the backend crashed. */
+    broken: new Set<string>(),
+    stats: sampleStats,
     /** The body of the most recent request to each route. */
     lastBody: {} as Record<string, Record<string, unknown>>,
     /** Holds the next request to a route until the returned function is called. */
@@ -83,6 +100,13 @@ export function fakeBackend() {
     if (backend.unreachable.has(route)) {
       throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config);
     }
+    if (backend.broken.has(route)) {
+      return reply(config, 500, { error: 'Internal server error' });
+    }
+    const authorized = () =>
+      backend.accessTokens.has(
+        String(AxiosHeaders.from(config.headers).get('Authorization') ?? '').replace('Bearer ', ''),
+      );
 
     switch (route) {
       case 'post /auth/login':
@@ -116,13 +140,14 @@ export function fakeBackend() {
       case 'post /auth/logout':
         backend.refreshTokens.delete(body.refreshToken);
         return reply(config, 204, '');
-      case 'get /users/me': {
-        const header = String(AxiosHeaders.from(config.headers).get('Authorization') ?? '');
-        if (!backend.accessTokens.has(header.replace('Bearer ', ''))) {
-          return reply(config, 401, { error: 'Authentication required' });
-        }
-        return reply(config, 200, testUser);
-      }
+      case 'get /users/me':
+        return authorized()
+          ? reply(config, 200, testUser)
+          : reply(config, 401, { error: 'Authentication required' });
+      case 'get /users/me/stats':
+        return authorized()
+          ? reply(config, 200, backend.stats)
+          : reply(config, 401, { error: 'Authentication required' });
       default:
         return reply(config, 404, { error: 'Not found' });
     }
