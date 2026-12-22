@@ -112,4 +112,5 @@ Frontend scripts, run from `frontend/`:
 
 - [API reference](docs/api.md)
 - [How authentication works](docs/authentication.md)
+- [The User model and what depends on it](docs/user-model.md)
 - [Requirements](documents/Requirements.md)
