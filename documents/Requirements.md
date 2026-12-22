@@ -224,6 +224,7 @@ The main screen after login. Shows:
 - `GET /api/users/me`
 - `PATCH /api/users/me` - update display name and timezone
 - `DELETE /api/users/me` - requires the current password
+- `GET /api/users/me/stats` - average mood and most logged symptoms over the last 30 days, current logging streak, and all-time log totals by type. Days follow the user's timezone. The streak counts consecutive days with any log, ending today, or yesterday if nothing is logged yet today
 
 ### Symptoms
 - `GET /api/symptoms` - get all (system + custom, including hidden)
