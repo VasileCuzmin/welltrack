@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is empty.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme and API client set up, but no screens or routing yet.
 
 ## Commands
 
-Run from `backend/` (there is no root `package.json`):
+Backend, run from `backend/` (there is no root `package.json`):
 
 - `npm install`, then copy `.env.example` to `.env` and fill in `JWT_ACCESS_SECRET`
 - `docker compose up -d --wait` (from the repo root): PostgreSQL on localhost:5432
@@ -17,6 +17,13 @@ Run from `backend/` (there is no root `package.json`):
 - `npm run dev`: server with reload (transpile only, so it does not report type errors)
 - `npm run typecheck`, `npm run lint`, `npm run format:check` (`npm run format` to fix)
 - `npm run build`, then `npm start`
+
+Frontend, run from `frontend/`:
+
+- `npm run dev`: Vite on http://localhost:5173; proxies `/api` to the backend on port 3000
+- `npm test` (Vitest, once; `npm run test:watch` to watch); one file: `npm test -- src/services/api.test.ts`; by name: `npm test -- -t "pattern"`
+- `npm run typecheck`, `npm run lint` (Oxlint), `npm run format:check`, `npm run build`
+- npm 10.9 crashes ("reading 'edgesOut'") when resolving Vitest's dependencies. Install from the lockfile normally, but to add or upgrade frontend packages use `npx npm@11 install <pkg>`.
 
 ## Backend conventions
 
@@ -31,6 +38,13 @@ Run from `backend/` (there is no root `package.json`):
 - Deleting an account requires the current password; a wrong one returns 403, because the frontend will treat any 401 as an expired token.
 - Test files run one at a time because they share a database; use `resetDatabase` and `createAuthedUser` from `tests/helpers.ts`.
 - Prisma 6, ESLint 9, and TypeScript 5 are deliberate: Prisma 7 and ESLint 10 don't support the local Node 23, and typescript-eslint doesn't support TypeScript 7.
+
+## Frontend conventions
+
+- Folders follow `documents/Tasks.md`: `components`, `pages`, `hooks`, `services`, `context`, `types`. Tests sit next to the file they test as `*.test.ts(x)`.
+- Call the backend only through `api` in `src/services/api.ts`. It adds the access token from the getter registered with `setAccessTokenGetter`, and every failure rejects with `ApiError` (`status`, `message` safe to show, field `details`; status 0 means no response).
+- Use the theme colors from `src/index.css` (`teal-*`, `sage-*`); the stock Tailwind teal is replaced by the softer one.
+- Uses `react-router` v8, which replaces `react-router-dom`. TypeScript 7, Vite 8, Vitest 5 with happy-dom (jsdom doesn't support Node 23).
 
 ## Sources of truth
 

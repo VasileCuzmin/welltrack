@@ -2,7 +2,7 @@
 
 A symptom and wellness tracker for people with chronic health conditions. Built with React, Express, and PostgreSQL.
 
-The project is in early development. The backend currently has authentication, user profile, and symptom endpoints; the frontend isn't built yet. See [the task list](documents/Tasks.md) for progress.
+The project is in early development. The backend currently has authentication, user profile, and symptom endpoints; the frontend is set up but has no screens yet. See [the task list](documents/Tasks.md) for progress.
 
 ## Quick start
 
@@ -47,6 +47,16 @@ npm run dev
 
 It restarts on changes. Check it at http://localhost:3000/api/health, which should return `{"status":"ok"}`.
 
+**5. Run the frontend.** In a second terminal, from the repo root:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The dev server forwards `/api` requests to the backend on port 3000, so start the backend first.
+
 ## Environment variables
 
 Set these in `backend/.env`. The server won't start if a required one is missing or invalid.
@@ -59,11 +69,17 @@ Set these in `backend/.env`. The server won't start if a required one is missing
 | `NODE_ENV` | No | `development` (default), `test`, or `production` |
 | `TEST_DATABASE_URL` | No | Database for `npm test`, **which wipes it** (default: `welltrack_test` on localhost). Set it in your shell; tests don't read it from `.env` |
 
+The frontend needs no configuration in development. To point it at another API, set this in `frontend/.env.local`:
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | No | Base URL of the backend API (default `/api`). Built into the app, so set it before `npm run build` |
+
 Password reset emails aren't set up yet. Outside production, the reset token is printed to the server console instead; in production nothing is sent.
 
 ## Scripts
 
-Run these from `backend/`.
+Backend scripts, run from `backend/`:
 
 | Script | What it does |
 | --- | --- |
@@ -77,6 +93,19 @@ Run these from `backend/`.
 | `npm run format:check` | Check formatting without changing files |
 | `npm run db:migrate` | After editing `prisma/schema.prisma`: create a migration and apply it |
 | `npm run db:seed` | Add any missing default symptoms and habits |
+
+Frontend scripts, run from `frontend/`:
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server with hot reload on port 5173 |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Run all tests once (`npm run test:watch` to rerun on changes) |
+| `npm run typecheck` | Check types |
+| `npm run lint` | Run Oxlint |
+| `npm run format` | Format files with Prettier |
+| `npm run format:check` | Check formatting without changing files |
 
 ## Documentation
 
