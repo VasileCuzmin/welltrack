@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme, API client, login state and routing set up; the auth pages are placeholders until task 2.3 and the dashboard is a stub.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme, API client, login state and routing set up; login, registration and password reset pages work; the dashboard is a stub.
 
 ## Commands
 
@@ -33,7 +33,7 @@ Frontend, run from `frontend/`:
 - Mount routers on `apiRouter` in `src/routes/index.ts`. Put routes that need a user behind `requireAuth`, which sets `res.locals.userId`. Parse input with `validate(schema, input)`. Throw `AppError` for client errors; `src/middleware/error.middleware.ts` returns them as `{ "error": message, "details"?: [...] }`. Express 5 forwards rejected async handlers to it, so no wrapper is needed.
 - `src/services/symptom.service.ts` is the pattern for resources: scope every query by `userId`, return 404 for other users' rows, 403 for forbidden changes to system rows, and map rows to camelCase DTOs with a per-user `isActive` and `isSystem`.
 - `docs/authentication.md` explains how the auth files connect; update it when auth changes. Access tokens are 15-minute JWTs. Refresh tokens (30 days, not rotated on use) and password reset tokens (1 hour, single use) are random strings from `src/utils/token.ts`, not JWTs. Resetting a password revokes all refresh tokens.
-- No email provider is chosen; `src/services/email.service.ts` logs reset tokens outside production and sends nothing in production.
+- No email provider is chosen; `src/services/email.service.ts` logs the reset link (built from `APP_URL`) outside production and sends nothing in production.
 - Emails are trimmed and lowercased before storage and lookup, and can't be changed after registration. Shared Zod field schemas (display name, timezone) live in `src/utils/schemas.ts`.
 - Deleting an account requires the current password; a wrong one returns 403, because the frontend will treat any 401 as an expired token.
 - Test files run one at a time because they share a database; use `resetDatabase` and `createAuthedUser` from `tests/helpers.ts`.
@@ -45,7 +45,8 @@ Frontend, run from `frontend/`:
 - Call the backend only through `api` in `src/services/api.ts`. It sends the access token, and on a 401 refreshes it once and retries. Every failure rejects with `ApiError` (`status`, `message` safe to show, field `details`; status 0 means no response). Pass `{ skipAuthRefresh: true }` for requests whose 401 means wrong credentials.
 - Tokens are managed only by `src/services/session.ts`: the access token is kept in memory, the refresh token in `localStorage`. Refreshes are shared between concurrent requests; a rejected refresh clears the session, a network failure keeps it.
 - Read login state with `useAuth()` (`status`: `loading` | `authenticated` | `unauthenticated`). Put pages for logged-in users under `ProtectedRoute` in `src/App.tsx`, and login-type pages under `PublicOnlyRoute`.
-- Tests for anything that calls the API use `fakeBackend()` from `src/test/fakeBackend.ts`; reset with `clearSession()` and `localStorage.clear()` in `beforeEach`.
+- Forms use react-hook-form with `zodResolver` and `mode: 'onTouched'`, built from `TextField`, `SubmitButton` (loading state) and `FormAlert`. Field rules shared with the backend (email, new password) are in `src/utils/validation.ts`. On failure, `applyApiError` puts server field errors on the matching fields and returns any other message for a `FormAlert`.
+- Tests for anything that calls the API use `fakeBackend()` from `src/test/fakeBackend.ts`; reset with `clearSession()` and `localStorage.clear()` in `beforeEach`. `backend.hold(route)` pauses a request to test loading states. Render whole pages with `renderApp(path)` from `src/test/renderApp.tsx`.
 - Use the theme colors from `src/index.css` (`teal-*`, `sage-*`); the stock Tailwind teal is replaced by the softer one.
 - Uses `react-router` v8, which replaces `react-router-dom`. TypeScript 7, Vite 8, Vitest 5 with happy-dom (jsdom doesn't support Node 23).
 

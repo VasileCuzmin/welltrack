@@ -29,11 +29,13 @@ const register = async () =>
 const callApi = (accessToken: string) =>
   request(app).get('/api/symptoms').set('Authorization', `Bearer ${accessToken}`);
 
-/** Requests a reset and returns the token that was logged in place of an email. */
+/** Requests a reset and returns the token from the link that was logged in place of an email. */
 const requestReset = async (): Promise<string> => {
   log.mockClear();
   await post('forgot-password', { email: credentials.email }).expect(200);
-  return String(log.mock.calls[0]?.[0]).split(': ')[1] ?? '';
+  const link = String(log.mock.calls[0]?.[0]).split(': ')[1] ?? '';
+  expect(link).toMatch(/^http:\/\/localhost:5173\/reset-password\?token=/);
+  return new URL(link).searchParams.get('token') ?? '';
 };
 
 describe('POST /api/auth/register', () => {

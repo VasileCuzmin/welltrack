@@ -134,7 +134,7 @@ Response: `204 No Content`, even if the token was already invalid.
 
 `POST /api/auth/forgot-password` (no auth)
 
-Creates a reset token that lasts 1 hour and replaces any earlier one. Email isn't set up yet: outside production, the token is printed to the server console.
+Creates a reset token that lasts 1 hour and replaces any earlier one. Email isn't set up yet: outside production, the reset link (`APP_URL/reset-password?token=…`) is printed to the server console.
 
 Request:
 

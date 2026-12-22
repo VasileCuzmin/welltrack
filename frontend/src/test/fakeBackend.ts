@@ -17,6 +17,10 @@ export const testUser: User = {
 };
 
 export const PASSWORD = 'correct horse';
+/** Registering this email fails because it is taken. */
+export const TAKEN_EMAIL = 'taken@example.com';
+/** The only password reset token the fake backend accepts. */
+export const RESET_TOKEN = 'valid-reset-token';
 
 /**
  * Installs an in-memory imitation of the backend's auth endpoints on both axios instances.
@@ -31,6 +35,14 @@ export function fakeBackend() {
     calls: [] as string[],
     /** Routes, such as "post /auth/refresh", that fail as if the network were down. */
     unreachable: new Set<string>(),
+    /** The body of the most recent request to each route. */
+    lastBody: {} as Record<string, Record<string, unknown>>,
+    /** Holds the next request to a route until the returned function is called. */
+    hold(route: string): () => void {
+      let release!: () => void;
+      held.set(route, new Promise<void>((resolve) => (release = resolve)));
+      return release;
+    },
     /** Signs a user in on the backend's side and returns their tokens. */
     issueSession() {
       const refreshToken = `refresh-${++counter}`;
@@ -41,6 +53,8 @@ export function fakeBackend() {
       backend.accessTokens.clear();
     },
   };
+
+  const held = new Map<string, Promise<void>>();
 
   const issueAccessToken = () => {
     const token = `access-${++counter}`;
@@ -60,6 +74,12 @@ export function fakeBackend() {
     const route = `${config.method} ${config.url}`;
     const body = typeof config.data === 'string' ? JSON.parse(config.data) : {};
     backend.calls.push(route);
+    backend.lastBody[route] = body;
+    const gate = held.get(route);
+    if (gate) {
+      held.delete(route);
+      await gate;
+    }
     if (backend.unreachable.has(route)) {
       throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config);
     }
@@ -70,6 +90,24 @@ export function fakeBackend() {
           return reply(config, 401, { error: 'Invalid email or password' });
         }
         return reply(config, 200, { user: testUser, ...backend.issueSession() });
+      case 'post /auth/register':
+        if (body.email === TAKEN_EMAIL) {
+          return reply(config, 409, { error: 'Email is already registered' });
+        }
+        return reply(config, 201, {
+          user: { ...testUser, email: body.email },
+          ...backend.issueSession(),
+        });
+      case 'post /auth/forgot-password':
+        return reply(config, 200, {
+          message: 'If that email is registered, a password reset has been sent',
+        });
+      case 'post /auth/reset-password':
+        if (body.token !== RESET_TOKEN) {
+          return reply(config, 400, { error: 'Invalid or expired reset token' });
+        }
+        backend.refreshTokens.clear();
+        return reply(config, 204, '');
       case 'post /auth/refresh':
         if (!backend.refreshTokens.has(body.refreshToken)) {
           return reply(config, 401, { error: 'Invalid or expired refresh token' });

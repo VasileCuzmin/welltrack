@@ -50,3 +50,21 @@ export async function getCurrentUser(): Promise<User> {
   const { data } = await api.get<User>('/users/me');
   return data;
 }
+
+/**
+ * Asks for a password reset link. Succeeds whether or not the email is registered.
+ * @param email - The email address to send the link to
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await api.post('/auth/forgot-password', { email }, noRefresh);
+}
+
+/**
+ * Sets a new password using the token from a reset link. Ends every session of the account.
+ * @param token - The token from the link
+ * @param password - The new password
+ * @throws ApiError 400 if the token is invalid, used or expired, or the password is invalid
+ */
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await api.post('/auth/reset-password', { token, password }, noRefresh);
+}

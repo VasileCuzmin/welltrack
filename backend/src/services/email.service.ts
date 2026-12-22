@@ -1,7 +1,7 @@
 import { env } from '../config/env';
 
 /**
- * Delivers a password reset token. No email provider has been chosen yet, so it is logged instead.
+ * Delivers a password reset link. No email provider has been chosen yet, so it is logged instead.
  * @param email - The account's email address
  * @param token - The raw reset token
  */
@@ -11,5 +11,7 @@ export function sendPasswordResetEmail(email: string, token: string): void {
     console.error('Password reset requested, but no email provider is configured');
     return;
   }
-  console.log(`Password reset token for ${email}: ${token}`);
+  const link = new URL('/reset-password', env.APP_URL);
+  link.searchParams.set('token', token);
+  console.log(`Password reset link for ${email}: ${link.href}`);
 }

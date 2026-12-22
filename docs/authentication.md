@@ -98,6 +98,7 @@ All paths are under `frontend/src/`.
 | `services/auth.ts` | Login, register, logout and loading the current user |
 | `context/AuthProvider.tsx`, `hooks/useAuth.ts` | Login state for components, restored from a saved session on startup |
 | `components/ProtectedRoute.tsx`, `components/PublicOnlyRoute.tsx` | Route guards in `App.tsx` |
+| `pages/LoginPage.tsx`, `RegisterPage.tsx`, `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx` | The auth forms. Registration sends the browser's time zone. The reset page reads the token from `?token=` and logs out any session in the browser after a reset |
 
 - **Storage:** the access token is kept only in memory. The refresh token is in `localStorage` so users stay logged in across visits. A script injected into the page could read it, so httpOnly cookies would be safer, but they need backend changes.
 - **Startup:** if a refresh token is stored, the app shows a loading screen while it loads `/users/me`. That request has no access token yet, so it gets a 401 and triggers a refresh.
@@ -105,7 +106,7 @@ All paths are under `frontend/src/`.
 
 ## Known limitations
 
-- No email provider yet: reset tokens are logged outside production, and nothing is sent in production.
+- No email provider yet: reset links are logged outside production, and nothing is sent in production.
 - No rate limiting on these endpoints yet (task 4.5).
 - An access token stays valid for up to 15 minutes after logout or a password reset.
 - **Refresh token in `localStorage` (revisit before the beta; tracked in task 4.5).** Any script running on the page can read `localStorage`, so a cross-site scripting (XSS) bug would let an attacker steal the refresh token and stay logged in as the user for up to 30 days. The access token is safer because it lives only in memory and expires after 15 minutes.
