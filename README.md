@@ -2,7 +2,7 @@
 
 A symptom and wellness tracker for people with chronic health conditions. Built with React, Express, and PostgreSQL.
 
-The project is in early development. The backend currently has authentication, user profile, and symptom endpoints; the frontend handles login state and routing, but its screens aren't built yet. See [the task list](documents/Tasks.md) for progress.
+The project is in early development. The backend currently has authentication, user profile, and symptom endpoints; in the frontend you can register, log in and reset a password, but the tracking screens aren't built yet. See [the task list](documents/Tasks.md) for progress.
 
 ## Quick start
 
@@ -66,6 +66,7 @@ Set these in `backend/.env`. The server won't start if a required one is missing
 | `DATABASE_URL` | Yes | PostgreSQL connection string. The example value matches the Docker database |
 | `JWT_ACCESS_SECRET` | Yes | Signs access tokens; at least 32 characters |
 | `PORT` | No | Port the API listens on (default `3000`) |
+| `APP_URL` | No | Where the frontend runs, for links in emails (default `http://localhost:5173`) |
 | `NODE_ENV` | No | `development` (default), `test`, or `production` |
 | `TEST_DATABASE_URL` | No | Database for `npm test`, **which wipes it** (default: `welltrack_test` on localhost). Set it in your shell; tests don't read it from `.env` |
 
@@ -75,7 +76,7 @@ The frontend needs no configuration in development. To point it at another API, 
 | --- | --- | --- |
 | `VITE_API_URL` | No | Base URL of the backend API (default `/api`). Built into the app, so set it before `npm run build` |
 
-Password reset emails aren't set up yet. Outside production, the reset token is printed to the server console instead; in production nothing is sent.
+Password reset emails aren't set up yet. Outside production, the reset link is printed in the backend's terminal instead; open it to choose a new password. In production nothing is sent.
 
 ## Scripts
 
