@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme, API client, login state and routing set up; login, registration and password reset pages work; the dashboard is a stub.
+WellTrack is a symptom and wellness tracker for people with chronic health conditions. The backend has the database schema and seeds, a health check, authentication, user profile, and symptom endpoints. `frontend/` is a Vite + React app with the theme, API client, login state and routing set up; login, registration and password reset pages work, and logged-in pages share a layout with navigation; the dashboard, History, Trends and Settings are placeholders.
 
 ## Commands
 
@@ -45,6 +45,7 @@ Frontend, run from `frontend/`:
 - Call the backend only through `api` in `src/services/api.ts`. It sends the access token, and on a 401 refreshes it once and retries. Every failure rejects with `ApiError` (`status`, `message` safe to show, field `details`; status 0 means no response). Pass `{ skipAuthRefresh: true }` for requests whose 401 means wrong credentials.
 - Tokens are managed only by `src/services/session.ts`: the access token is kept in memory, the refresh token in `localStorage`. Refreshes are shared between concurrent requests; a rejected refresh clears the session, a network failure keeps it.
 - Read login state with `useAuth()` (`status`: `loading` | `authenticated` | `unauthenticated`). Put pages for logged-in users under `ProtectedRoute` in `src/App.tsx`, and login-type pages under `PublicOnlyRoute`.
+- Logged-in pages go inside the `AppLayout` route in `src/App.tsx`. It renders the header (title from `src/components/navItems.ts`, which also sets `document.title`), a sidebar from `md` up and a bottom tab bar below it, plus the account menu. The tabs follow the wireframes (Home, History, Trends, Settings); there is no Log tab, because logging starts from the dashboard. Pages inside the layout shouldn't render their own `h1`.
 - Forms use react-hook-form with `zodResolver` and `mode: 'onTouched'`, built from `TextField`, `SubmitButton` (loading state) and `FormAlert`. Field rules shared with the backend (email, new password) are in `src/utils/validation.ts`. On failure, `applyApiError` puts server field errors on the matching fields and returns any other message for a `FormAlert`.
 - Tests for anything that calls the API use `fakeBackend()` from `src/test/fakeBackend.ts`; reset with `clearSession()` and `localStorage.clear()` in `beforeEach`. `backend.hold(route)` pauses a request to test loading states. Render whole pages with `renderApp(path)` from `src/test/renderApp.tsx`.
 - Use the theme colors from `src/index.css` (`teal-*`, `sage-*`); the stock Tailwind teal is replaced by the softer one.
