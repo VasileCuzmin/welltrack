@@ -182,3 +182,10 @@ Response: 201 Created
   "severity": 7,
   ...
 }
+
+## Security requirtments
+- NEVER hardcode credentials - always use environment varaibles
+- Use .env.example for templates, never commit .env files
+- Sanitize all user inputs before database queries
+- Use parametrized queries - never string concatenation for SQL
+- Log errors without exposing sensitive data
